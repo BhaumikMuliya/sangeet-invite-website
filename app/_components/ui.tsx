@@ -31,7 +31,9 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
   }, []);
   return (
     <div ref={ref} className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms` }}>
-      <Drift>{children}</Drift>
+      {/* fills the Reveal: a moving element is the box absolute children position
+          against, so sized blocks (game board, drum kit) need it full height */}
+      <Drift className="relative h-full">{children}</Drift>
     </div>
   );
 }
