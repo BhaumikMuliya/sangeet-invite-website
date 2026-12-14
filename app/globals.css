@@ -16,11 +16,6 @@
 }
 
 :root {
-  /* written every frame by <MotionProvider> */
-  --tx: 0;
-  --ty: 0;
-  --sp: 0;
-  --amp: 1; /* overall motion strength */
   color-scheme: dark;
 }
 
@@ -78,59 +73,26 @@ button {
 
 /* ───────────── motion-driven layers ───────────── */
 
-/* Art: drifts with tilt, and moves faster than the scroll as it passes through view. */
-.parallax {
-  --d: 1;
-  transform: translate3d(
-    calc(var(--tx) * var(--d) * var(--amp) * 34px),
-    calc(var(--ty) * var(--d) * var(--amp) * 34px + var(--vy, 0) * var(--d) * var(--amp) * 90px),
-    0
-  );
+/* Moved every frame by <MotionProvider> (inline transform), so give each its own GPU layer */
+[data-float] {
   will-change: transform;
 }
 
-/* Fixed backdrop pieces: follow overall page scroll instead. */
-.parallax-fixed {
-  --d: 1;
-  transform: translate3d(
-    calc(var(--tx) * var(--d) * var(--amp) * 34px),
-    calc(var(--ty) * var(--d) * var(--amp) * 34px - var(--sp) * var(--d) * var(--amp) * 160px),
-    0
-  );
-  will-change: transform;
+/* Text groups also bob gently on their own; `translate` composes with the JS transform */
+.float-bob {
+  animation: bob 5s ease-in-out infinite alternate;
 }
-
-/* Text & UI: every .dx element (see <Drift>) has its own direction, rotation
-   and scroll speed, plus an idle bob on the separate `translate` property. */
-.dx {
-  transform:
-    translate3d(
-      calc(var(--tx) * var(--cx) * var(--amp) * 1px),
-      calc(var(--ty) * var(--cy) * var(--amp) * 1px + var(--vy, 0) * var(--cs) * var(--amp) * 1px),
-      0
-    )
-    rotate(calc(var(--tx) * var(--cr) * var(--amp) * 1deg));
-  animation: bob var(--bd, 4s) ease-in-out var(--bdl, 0s) infinite alternate;
-  will-change: transform;
-}
-span.dx { display: inline-block; }
 @keyframes bob {
-  from { translate: 0 0; }
-  to { translate: var(--bx, 0) var(--by, 3px); }
+  from { translate: 0 -2px; }
+  to { translate: 0 3px; }
 }
 
 /* Decorative gold art sits slightly out of focus */
 .soft {
-  /* opacity() inside filter, so it still stacks with twinkle's opacity animation */
-  filter: blur(1.1px) opacity(0.55);
+  opacity: 0.55;
+  filter: blur(1.1px);
 }
 
-.tilt {
-  transform: perspective(1200px) rotateX(calc(var(--ty) * var(--amp) * -5deg)) rotateY(calc(var(--tx) * var(--amp) * 6deg));
-  will-change: transform;
-}
-
-/* hanging balls swing gently from their string */
 .swing {
   transform-origin: 50% 0;
   animation: swing 5s ease-in-out infinite alternate;
@@ -140,13 +102,14 @@ span.dx { display: inline-block; }
   to { transform: rotate(3deg); }
 }
 
+/* resting angle lives in the separate `rotate` property (inline style), so the
+   keyframes are plain values the compositor can run on its own */
 .drift {
-  --r0: 0deg;
-  animation: drift 9s ease-in-out infinite;
+  animation: drift 7s ease-in-out infinite;
 }
 @keyframes drift {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--r0)); }
-  50% { transform: translate3d(0, -10px, 0) rotate(calc(var(--r0) + 5deg)); }
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -10px, 0) rotate(5deg); }
 }
 
 .twinkle {
@@ -205,8 +168,7 @@ main section[id] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* gentler, not off: the floating is part of the design */
-  :root { --amp: 0.5; }
+  /* gentler, not off: the floating is part of the design (MotionProvider halves it) */
   html { scroll-behavior: auto; }
 }
 

@@ -1,6 +1,6 @@
 import { EVENT } from "../_lib/event-config";
 import { Cassette, Notes, Star, Vinyl } from "./GoldArt";
-import { Drift, Float, Heading, Reveal } from "./ui";
+import { Float, Heading, Reveal } from "./ui";
 
 /** "Get the vibe": Spotify playlist embed. Set EVENT.spotifyPlaylistId in app/_lib/event-config.ts. */
 export function Vibe() {
@@ -21,14 +21,14 @@ export function Vibe() {
 
       <Reveal>
         <Heading kicker="Press play" title={<>Get the vibe<br />of sangeet</>} align="left" />
-        <Drift as="p" className="mt-5 max-w-[280px] text-sm leading-relaxed text-white/55">
+        <p className="mt-5 max-w-[280px] text-sm leading-relaxed text-white/55">
           Warm up your playlist, your feet and your best thumka before the night.
-        </Drift>
+        </p>
       </Reveal>
 
       {EVENT.spotifyPlaylistId ? (
         <Reveal className="mt-12">
-          <Drift strength={0.5}>
+          <div>
             <iframe
               title="Sangeet playlist on Spotify"
               src={`https://open.spotify.com/embed/playlist/${EVENT.spotifyPlaylistId}?utm_source=generator&theme=0`}
@@ -39,7 +39,7 @@ export function Vibe() {
               allowFullScreen
               loading="lazy"
             />
-          </Drift>
+          </div>
         </Reveal>
       ) : null}
     </section>

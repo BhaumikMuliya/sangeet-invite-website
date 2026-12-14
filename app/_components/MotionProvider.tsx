@@ -3,12 +3,21 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 /**
- * Drives every parallax / tilt effect without React re-renders.
- * Writes three CSS custom properties on <html>, smoothed in one rAF loop:
- *   --tx, --ty : tilt from the gyroscope (phones) or the mouse (desktop), range -1..1
- *   --sp       : scroll progress through the page, range 0..1
- * CSS in globals.css turns them into GPU transforms (.parallax, .tilt, .sheen).
+ * Drives every float/tilt effect without React re-renders, in one rAF loop.
+ *
+ * Elements opt in with data-float:
+ *   "art"   decorations: follow tilt and scroll, scaled by data-depth
+ *   "text"  text/UI groups: drift the opposite way, a little
+ *   "fixed" fixed backdrop pieces: follow tilt and overall page scroll
+ *   "tilt"  a gentle 3D tilt (hero disco balls)
+ *
+ * Transforms are written straight onto those elements, and only for the ones
+ * near the viewport. (Writing CSS variables on <html> instead made the
+ * browser restyle the whole page every frame.)
  */
+
+type Kind = "art" | "text" | "fixed" | "tilt";
+type Item = { el: HTMLElement; kind: Kind; depth: number; center: number; last: string };
 
 type Mode = "idle" | "mouse" | "gyro" | "denied";
 type MotionApi = { mode: Mode; needsPermission: boolean; enable: () => Promise<boolean> };
@@ -22,8 +31,10 @@ const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   const [mode, setMode] = useState<Mode>("idle");
-  const target = useRef({ x: 0, y: 0, s: 0 });
-  const cur = useRef({ x: 0, y: 0, s: 0 });
+  const target = useRef({ x: 0, y: 0 });
+  const cur = useRef({ x: 0, y: 0 });
+  const items = useRef<Item[]>([]);
+  const view = useRef({ vh: 800, max: 1, amp: 1 });
   const raf = useRef(0);
   const baseBeta = useRef<number | null>(null);
   const gyroOn = useRef(false);
@@ -37,23 +48,50 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     () => false,
   );
 
+  /** Apply transforms for the current tilt + scroll. */
+  const render = useCallback(() => {
+    const { x, y } = cur.current;
+    const { vh, max, amp } = view.current;
+    const sy = window.scrollY;
+    const sp = max > 0 ? sy / max : 0;
+    for (const it of items.current) {
+      let t: string;
+      if (it.kind === "fixed") {
+        const d = it.depth * amp;
+        t = `translate3d(${(x * d * 34).toFixed(1)}px,${(y * d * 34 - sp * d * 160).toFixed(1)}px,0)`;
+      } else {
+        // -1 above the screen centre … 0 centred … 1 below; skip things well off screen
+        const vy = (it.center - sy - vh / 2) / vh;
+        if (vy < -1.4 || vy > 1.4) continue;
+        if (it.kind === "art") {
+          const d = it.depth * amp;
+          t = `translate3d(${(x * d * 34).toFixed(1)}px,${(y * d * 34 + vy * d * 90).toFixed(1)}px,0)`;
+        } else if (it.kind === "text") {
+          t = `translate3d(${(-x * amp * 10).toFixed(1)}px,${(-y * amp * 10 - vy * amp * 22).toFixed(1)}px,0)`;
+        } else {
+          t = `perspective(1200px) rotateX(${(-y * amp * 5).toFixed(2)}deg) rotateY(${(x * amp * 6).toFixed(2)}deg)`;
+        }
+      }
+      if (t !== it.last) {
+        it.el.style.transform = t;
+        it.last = t;
+      }
+    }
+  }, []);
+
   const kick = useCallback(() => {
     if (raf.current) return;
-    const root = document.documentElement;
     const step = () => {
       const c = cur.current;
       const t = target.current;
       c.x += (t.x - c.x) * 0.12;
       c.y += (t.y - c.y) * 0.12;
-      c.s += (t.s - c.s) * 0.18;
-      root.style.setProperty("--tx", c.x.toFixed(4));
-      root.style.setProperty("--ty", c.y.toFixed(4));
-      root.style.setProperty("--sp", c.s.toFixed(4));
-      const settled = Math.abs(t.x - c.x) < 0.001 && Math.abs(t.y - c.y) < 0.001 && Math.abs(t.s - c.s) < 0.0005;
+      render();
+      const settled = Math.abs(t.x - c.x) < 0.002 && Math.abs(t.y - c.y) < 0.002;
       raf.current = settled ? 0 : requestAnimationFrame(step);
     };
     raf.current = requestAnimationFrame(step);
-  }, []);
+  }, [render]);
 
   const onOrient = useCallback(
     (e: DeviceOrientationEvent) => {
@@ -97,37 +135,44 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
 
-    /**
-     * Per-element scroll position: every [data-float] gets --vy, its parent's
-     * distance from the middle of the screen (-1 above … 0 centred … 1 below).
-     * Art and text use it in opposite directions (see .parallax / .counter).
-     * All rects are read first, then all vars written, to avoid layout thrash.
-     */
-    let floatRaf = 0;
-    const measureFloats = () => {
-      floatRaf = 0;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    /** Find every [data-float] and cache its layout position (offsetTop ignores transforms). */
+    const collect = () => {
       const els = document.querySelectorAll<HTMLElement>("[data-float]");
-      const vh = window.innerHeight;
-      const values: number[] = [];
-      els.forEach((el) => {
-        // layout position (offsetTop ignores transforms, so no feedback loop)
-        const op = el.offsetParent as HTMLElement | null;
-        const center = (op ? op.getBoundingClientRect().top : 0) + el.offsetTop + el.offsetHeight / 2;
-        values.push(Math.max(-1.5, Math.min(1.5, (center - vh / 2) / vh)));
+      const prev = new Map(items.current.map((it) => [it.el, it.last]));
+      items.current = Array.from(els, (el) => {
+        let top = 0;
+        for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) top += n.offsetTop;
+        return {
+          el,
+          kind: (el.dataset.float as Kind) || "text",
+          depth: Number(el.dataset.depth ?? 1),
+          center: top + el.offsetHeight / 2,
+          last: prev.get(el) ?? "",
+        };
       });
-      els.forEach((el, i) => el.style.setProperty("--vy", values[i].toFixed(4)));
-    };
-    const queueFloats = () => {
-      if (!floatRaf) floatRaf = requestAnimationFrame(measureFloats);
+      view.current.vh = window.innerHeight;
+      view.current.max = document.documentElement.scrollHeight - window.innerHeight;
+      view.current.amp = reduce.matches ? 0.5 : 1;
+      render();
     };
 
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      target.current.s = max > 0 ? window.scrollY / max : 0;
-      kick();
-      queueFloats();
+    // re-measure after layout changes (resize, content appearing), batched
+    let measureTimer = 0;
+    const queueCollect = () => {
+      window.clearTimeout(measureTimer);
+      measureTimer = window.setTimeout(collect, 150);
     };
-    window.addEventListener("resize", queueFloats);
+    const ro = new ResizeObserver(queueCollect);
+    ro.observe(document.body);
+    const mo = new MutationObserver((list) => {
+      if (list.some((m) => Array.from(m.addedNodes).some((n) => n instanceof HTMLElement && (n.dataset.float || n.querySelector("[data-float]"))))) queueCollect();
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    const onScroll = () => kick();
+    window.addEventListener("resize", queueCollect);
 
     const fine = window.matchMedia("(pointer: fine)").matches;
     const onMouse = (e: MouseEvent) => {
@@ -148,19 +193,21 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     if (DOE && typeof DOE.requestPermission !== "function") {
       window.addEventListener("deviceorientation", onOrient);
     }
-    onScroll();
+    collect();
 
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", queueFloats);
-      cancelAnimationFrame(floatRaf);
+      window.removeEventListener("resize", queueCollect);
+      window.clearTimeout(measureTimer);
+      ro.disconnect();
+      mo.disconnect();
       window.removeEventListener("mousemove", onMouse);
       window.removeEventListener("mousemove", onFirstMouse);
       window.removeEventListener("deviceorientation", onOrient);
       cancelAnimationFrame(raf.current);
       raf.current = 0;
     };
-  }, [kick, onOrient]);
+  }, [kick, onOrient, render]);
 
   const api = useMemo(() => ({ mode, needsPermission, enable }), [mode, needsPermission, enable]);
   return <MotionContext.Provider value={api}>{children}</MotionContext.Provider>;

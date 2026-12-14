@@ -8,7 +8,7 @@ import { MotionProvider } from "./_components/MotionProvider";
 import { OutfitWheel } from "./_components/OutfitWheel";
 import { TicTacToe } from "./_components/TicTacToe";
 import { Vibe } from "./_components/Vibe";
-import { Drift, Float, Reveal } from "./_components/ui";
+import { Float, Reveal } from "./_components/ui";
 import { EVENT } from "./_lib/event-config";
 
 export default function Home() {
@@ -36,32 +36,32 @@ export default function Home() {
             <Sparkle className="twinkle w-5" />
           </Float>
           <Reveal>
-            <Drift>
+            <div>
               <Marigold className="spin-slow soft mx-auto w-10" />
-            </Drift>
-            <Drift as="p" className="caps mt-10 text-[10px] text-white/60">
+            </div>
+            <p className="caps mt-10 text-[10px] text-white/60">
               See you there
-            </Drift>
-            <p className="mt-3 whitespace-nowrap font-script text-[46px] leading-tight text-white">
-              <Drift as="span" strength={1.3}>
-                {EVENT.couple.groom}
-              </Drift>{" "}
-              <Drift as="span" strength={1.8} className="gold-text px-1">
-                &amp;
-              </Drift>{" "}
-              <Drift as="span" strength={1.3}>
-                {EVENT.couple.bride}
-              </Drift>
             </p>
-            <Drift as="p" className="caps mt-3 text-[10px] text-white/45">
+            <p className="mt-3 whitespace-nowrap font-script text-[46px] leading-tight text-white">
+              <span>
+                {EVENT.couple.groom}
+              </span>{" "}
+              <span className="gold-text px-1">
+                &amp;
+              </span>{" "}
+              <span>
+                {EVENT.couple.bride}
+              </span>
+            </p>
+            <p className="caps mt-3 text-[10px] text-white/45">
               {EVENT.couple.groomFull} · {EVENT.couple.brideFull}
-            </Drift>
-            <Drift as="p" className="mt-6 text-sm text-white/50">
+            </p>
+            <p className="mt-6 text-sm text-white/50">
               {EVENT.hosts}
-            </Drift>
-            <Drift as="p" className="caps mt-12 text-[9px] text-gold">
+            </p>
+            <p className="caps mt-12 text-[9px] text-gold">
               {EVENT.hashtag}
-            </Drift>
+            </p>
           </Reveal>
         </footer>
       </main>

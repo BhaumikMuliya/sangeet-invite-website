@@ -157,14 +157,14 @@ export function DrumKit() {
 
       <Reveal>
         <Heading kicker="Sound on" title={<>Drop the<br />beat</>} />
-        <Drift as="p" className="mx-auto mt-5 max-w-[270px] text-center text-sm leading-relaxed text-white/55">
+        <p className="mx-auto mt-5 max-w-[270px] text-center text-sm leading-relaxed text-white/55">
           Play the kit, add a tempo beat underneath, then record 8 seconds and loop it.
-        </Drift>
+        </p>
       </Reveal>
 
       <Reveal className="relative mt-14 h-[430px]">
         {DRUMS.map((d) => (
-          <Drift key={d.id} className={`absolute ${d.pos}`} strength={0.8}>
+          <div key={d.id} className={`absolute ${d.pos}`}>
             <button
               ref={(el) => {
                 padRefs.current[d.id] = el;
@@ -192,7 +192,7 @@ export function DrumKit() {
               </span>
               <span className="caps text-[10px] text-white/70">{d.label}</span>
             </button>
-          </Drift>
+          </div>
         ))}
       </Reveal>
 

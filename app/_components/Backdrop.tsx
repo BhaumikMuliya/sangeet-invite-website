@@ -26,38 +26,40 @@ export function Backdrop() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-10%,#1d1c40_0%,#0a0a10_60%)]" />
 
       {DOTS.map((d, i) => (
-        <span key={i} className="twinkle soft absolute" style={{ left: `${d.left}%`, top: `${d.top}%`, width: d.size, height: d.size, animationDelay: `${d.delay}s` }}>
-          {d.star ? <Star filled className="h-full w-full" /> : <Sparkle className="h-full w-full" />}
+        <span key={i} className="twinkle absolute" style={{ left: `${d.left}%`, top: `${d.top}%`, width: d.size, height: d.size, animationDelay: `${d.delay}s` }}>
+          {d.star ? <Star filled className="h-full w-full opacity-60" /> : <Sparkle className="h-full w-full opacity-60" />}
         </span>
       ))}
 
       {/* desktop-only pieces flanking the invite */}
       <div className="hidden lg:block">
-        <div className="parallax-fixed absolute left-[6vw] top-0" style={{ ["--d" as string]: 0.4 }}>
+        <div className="absolute left-[6vw] top-0" data-float="fixed" data-depth={0.4}>
           <div className="swing">
             <GlitterBall string={160} className="w-28" />
           </div>
         </div>
-        <div className="parallax-fixed absolute left-[16vw] top-0" style={{ ["--d" as string]: 0.6 }}>
+        <div className="absolute left-[16vw] top-0" data-float="fixed" data-depth={0.6}>
           <div className="swing" style={{ animationDelay: "-2s" }}>
             <GlitterBall string={60} className="w-16" />
           </div>
         </div>
-        <div className="parallax-fixed absolute right-[8vw] top-0" style={{ ["--d" as string]: 0.5 }}>
+        <div className="absolute right-[8vw] top-0" data-float="fixed" data-depth={0.5}>
           <div className="swing" style={{ animationDelay: "-1s" }}>
             <GlitterBall string={110} className="w-24" />
           </div>
         </div>
-        <div className="parallax-fixed absolute -left-16 bottom-[8vh]" style={{ ["--d" as string]: 0.3 }}>
-          <Vinyl className="spin-slow soft w-72" />
+        <div className="absolute -left-16 bottom-[8vh]" data-float="fixed" data-depth={0.3}>
+          <div className="soft">
+            <Vinyl className="spin-slow w-72" />
+          </div>
         </div>
-        <div className="parallax-fixed absolute bottom-[10vh] right-[5vw] rotate-[-18deg]" style={{ ["--d" as string]: 0.5 }}>
+        <div className="absolute bottom-[10vh] right-[5vw] rotate-[-18deg]" data-float="fixed" data-depth={0.5}>
           <Cassette className="soft w-64" />
         </div>
-        <div className="parallax-fixed absolute left-[22vw] top-[52vh]" style={{ ["--d" as string]: 0.8 }}>
+        <div className="absolute left-[22vw] top-[52vh]" data-float="fixed" data-depth={0.8}>
           <Notes className="soft w-14 -rotate-12" />
         </div>
-        <div className="parallax-fixed absolute right-[20vw] top-[40vh]" style={{ ["--d" as string]: 0.7 }}>
+        <div className="absolute right-[20vw] top-[40vh]" data-float="fixed" data-depth={0.7}>
           <Notes className="soft w-12 rotate-12" />
         </div>
       </div>

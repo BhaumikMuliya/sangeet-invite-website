@@ -187,7 +187,7 @@ export function OutfitWheel() {
 
       {/* Him / Her: two line-art outfits, a gold squiggle slides under the chosen one */}
       <Reveal className="mt-12">
-        <Drift className="relative mx-auto flex max-w-[260px] justify-between">
+        <div className="relative mx-auto flex max-w-[260px] justify-between">
           {(["him", "her"] as const).map((w) => {
             const on = who === w;
             return (
@@ -212,11 +212,11 @@ export function OutfitWheel() {
           >
             <Squiggle className="mx-auto w-16" />
           </span>
-        </Drift>
+        </div>
       </Reveal>
 
       <Reveal className="mt-16">
-        <Drift strength={0.6}>
+        <div>
           <div className="relative mx-auto aspect-square w-full max-w-[300px] select-none">
             {/* pointer */}
             <svg
@@ -291,28 +291,28 @@ export function OutfitWheel() {
               <GlitterBall string={0} className={`w-12 ${spinning ? "spin-record" : ""}`} />
             </button>
           </div>
-        </Drift>
+        </div>
       </Reveal>
 
-      <div className="mt-12 min-h-[120px] text-center" aria-live="polite">
+      <Drift className="mt-12 min-h-[120px] text-center" aria-live="polite">
         {outfit ? (
           <div className="fade-in" key={outfit.name}>
-            <Drift as="p" className="caps text-[10px] text-gold">
+            <p className="caps text-[10px] text-gold">
               Your look
-            </Drift>
-            <Drift as="p" strength={1.3} className="mt-2 font-script text-[40px] leading-tight text-white">
+            </p>
+            <p className="mt-2 font-script text-[40px] leading-tight text-white">
               {outfit.name}
-            </Drift>
-            <Drift as="p" className="mx-auto mt-1 max-w-[260px] text-sm text-white/55">
+            </p>
+            <p className="mx-auto mt-1 max-w-[260px] text-sm text-white/55">
               {outfit.tip}
-            </Drift>
+            </p>
           </div>
         ) : (
-          <Drift as="p" className="caps pt-8 text-[10px] leading-loose text-white/40">
+          <p className="caps pt-8 text-[10px] leading-loose text-white/40">
             {spinning ? "Consulting the fashion gods" : "Tap the disco ball or flick the wheel"}
-          </Drift>
+          </p>
         )}
-      </div>
+      </Drift>
     </section>
   );
 }

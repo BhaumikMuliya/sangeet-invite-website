@@ -2,7 +2,7 @@
 
 import { EVENT, coupleNames, mapsHref } from "../_lib/event-config";
 import { Cassette, Note, Notes, Sparkle, Star, Vinyl } from "./GoldArt";
-import { Drift, Float, Reveal } from "./ui";
+import { Float, Reveal } from "./ui";
 
 const toCalStamp = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
@@ -83,60 +83,60 @@ export function Details() {
 
       <div className="relative pt-[290px]">
         <Reveal className="text-left">
-          <Drift as="p" className="caps text-[10px] text-gold">
+          <p className="caps text-[10px] text-gold">
             When
-          </Drift>
-          <Drift as="p" strength={1.3} className="mt-3 font-display text-[34px] uppercase leading-none tracking-wide">
+          </p>
+          <p className="mt-3 font-display text-[34px] uppercase leading-none tracking-wide">
             {EVENT.dayLabel}
-          </Drift>
-          <Drift as="p" className="caps mt-3 text-[11px] text-white/80">
+          </p>
+          <p className="caps mt-3 text-[11px] text-white/80">
             {EVENT.dateLabel}
-          </Drift>
-          <Drift as="p" className="caps mt-1 text-[11px] text-white/80">
+          </p>
+          <p className="caps mt-1 text-[11px] text-white/80">
             {EVENT.timeLabel}
-          </Drift>
+          </p>
           <div className="mt-5 flex gap-5">
-            <Drift as="span">
+            <span>
               <a href={googleCalHref()} target="_blank" rel="noopener noreferrer" className={link}>
                 Google Cal
               </a>
-            </Drift>
-            <Drift as="span">
+            </span>
+            <span>
               <button type="button" onClick={downloadIcs} className={link}>
                 Apple Cal
               </button>
-            </Drift>
+            </span>
           </div>
         </Reveal>
 
         <Reveal className="mt-28 text-right">
-          <Drift as="p" className="caps text-[10px] text-gold">
+          <p className="caps text-[10px] text-gold">
             Where
-          </Drift>
-          <Drift as="p" strength={1.3} className="ml-auto mt-3 max-w-[300px] font-display text-[34px] uppercase leading-[1.05] tracking-wide">
+          </p>
+          <p className="ml-auto mt-3 max-w-[300px] font-display text-[34px] uppercase leading-[1.05] tracking-wide">
             {EVENT.venue.name}
-          </Drift>
-          <Drift as="p" className="caps mt-3 text-[11px] text-white/80">
+          </p>
+          <p className="caps mt-3 text-[11px] text-white/80">
             {EVENT.venue.city}
-          </Drift>
+          </p>
           {/* 🗺️ link target: EVENT.venue.mapsUrl in app/_lib/event-config.ts */}
-          <Drift as="span" className="mt-5">
+          <span className="mt-5">
             <a href={mapsHref()} target="_blank" rel="noopener noreferrer" className={link}>
               Open in maps
             </a>
-          </Drift>
+          </span>
         </Reveal>
 
         <Reveal className="mt-28 max-w-[280px] text-left">
-          <Drift as="p" className="caps text-[10px] text-gold">
+          <p className="caps text-[10px] text-gold">
             Dress code
-          </Drift>
-          <Drift as="p" strength={1.4} className="mt-2 font-script text-[50px] leading-tight text-white">
+          </p>
+          <p className="mt-2 font-script text-[50px] leading-tight text-white">
             {EVENT.dressCode.title}
-          </Drift>
-          <Drift as="p" className="mt-2 text-[15px] leading-relaxed text-white/65">
+          </p>
+          <p className="mt-2 text-[15px] leading-relaxed text-white/65">
             {EVENT.dressCode.detail}
-          </Drift>
+          </p>
         </Reveal>
       </div>
     </section>

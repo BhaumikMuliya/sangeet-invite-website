@@ -41,18 +41,18 @@ export function Hero() {
   return (
     <section className="relative min-h-[100svh] overflow-hidden px-8 pb-24 pt-[230px] text-center">
       {/* hanging disco balls */}
-      <div className="tilt pointer-events-none absolute inset-x-0 top-0 h-[260px]" aria-hidden>
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[260px]" data-float="tilt" aria-hidden>
         {BALLS.map(([left, string, w, d, delay]) => (
-          <div key={left} className="parallax absolute top-0" style={{ left: `${left}%`, ["--d" as string]: d }} data-float>
+          <div key={left} className="absolute top-0" style={{ left: `${left}%` }} data-float="art" data-depth={d}>
             <div className="swing" style={{ animationDelay: `${delay}s` }}>
               <GlitterBall string={string} style={{ width: w }} />
             </div>
           </div>
         ))}
-        <Sparkle className="twinkle soft absolute left-[29%] top-[132px] w-5" />
-        <Sparkle className="twinkle soft absolute left-[52%] top-[48px] w-6" style={{ animationDelay: "-1s" }} />
-        <Sparkle className="twinkle soft absolute right-[4%] top-[160px] w-4" style={{ animationDelay: "-2s" }} />
-        <Sparkle className="twinkle soft absolute left-[6%] top-[190px] w-3.5" style={{ animationDelay: "-1.6s" }} />
+        <Sparkle className="twinkle absolute left-[29%] top-[132px] w-5" />
+        <Sparkle className="twinkle absolute left-[52%] top-[48px] w-6" style={{ animationDelay: "-1s" }} />
+        <Sparkle className="twinkle absolute right-[4%] top-[160px] w-4" style={{ animationDelay: "-2s" }} />
+        <Sparkle className="twinkle absolute left-[6%] top-[190px] w-3.5" style={{ animationDelay: "-1.6s" }} />
       </div>
 
       {/* iOS only: a quiet way back to motion if the gate prompt was skipped */}
@@ -62,57 +62,57 @@ export function Hero() {
         </button>
       ) : null}
 
-      {/* every line floats on its own (see <Drift>) */}
-      <div className="relative">
+      {/* the whole text block floats as one group */}
+      <Drift className="relative">
         {guest ? (
-          <Drift as="p" className="fade-in font-script text-3xl text-gold-soft">
+          <p className="fade-in font-script text-3xl text-gold-soft">
             Dear {guest},
-          </Drift>
+          </p>
         ) : null}
-        <Drift as="p" className="caps mt-4 text-xs text-white/85">
+        <p className="caps mt-4 text-xs text-white/85">
           Join us for a
-        </Drift>
+        </p>
 
         <h1 className="mt-4 font-display text-[92px] uppercase leading-[0.9] tracking-[0.04em]">
-          <Drift as="span" strength={1.6} className="glitter-text">
+          <span className="glitter-text">
             {EVENT.title[0]}
-          </Drift>
+          </span>
           <br />
-          <Drift as="span" strength={1.4} className="glitter-text">
+          <span className="glitter-text">
             {EVENT.title[1]}
-          </Drift>
+          </span>
         </h1>
 
-        <Drift as="p" className="caps mt-8 text-xs text-white/85">
+        <p className="caps mt-8 text-xs text-white/85">
           Celebrating
-        </Drift>
-        <p className="mt-2 whitespace-nowrap font-script text-[46px] leading-tight text-white">
-          <Drift as="span" strength={1.3}>
-            {EVENT.couple.groom}
-          </Drift>{" "}
-          <Drift as="span" strength={1.8} className="gold-text px-1">
-            &amp;
-          </Drift>{" "}
-          <Drift as="span" strength={1.3}>
-            {EVENT.couple.bride}
-          </Drift>
         </p>
-        <Drift as="p" className="mt-1 font-deva text-sm text-gold/80">
+        <p className="mt-2 whitespace-nowrap font-script text-[46px] leading-tight text-white">
+          <span>
+            {EVENT.couple.groom}
+          </span>{" "}
+          <span className="gold-text px-1">
+            &amp;
+          </span>{" "}
+          <span>
+            {EVENT.couple.bride}
+          </span>
+        </p>
+        <p className="mt-1 font-deva text-sm text-gold/80">
           {EVENT.devanagari}
-        </Drift>
+        </p>
 
         <div className="caps mt-10 space-y-4 text-[11px] leading-relaxed text-white/80">
-          <Drift as="p">
+          <p>
             {EVENT.dayLabel} <span className="text-gold">|</span> {EVENT.dateLabel}
-          </Drift>
-          <Drift as="p">{EVENT.timeLabel}</Drift>
-          <Drift as="p">{EVENT.venue.name}</Drift>
-          <Drift as="p" className="!mt-1">
+          </p>
+          <p>{EVENT.timeLabel}</p>
+          <p>{EVENT.venue.name}</p>
+          <p className="!mt-1">
             {EVENT.venue.city}
-          </Drift>
+          </p>
         </div>
 
-        <Drift as="p" className="caps mt-14 text-[10px] tabular-nums text-gold">
+        <p className="caps mt-14 text-[10px] tabular-nums text-gold">
           <span role="timer">
             {cd ? (
               <>
@@ -123,8 +123,8 @@ export function Hero() {
               "\u00a0"
             )}
           </span>
-        </Drift>
-      </div>
+        </p>
+      </Drift>
 
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2" aria-hidden>
         <Drift className="flex flex-col items-center gap-2">

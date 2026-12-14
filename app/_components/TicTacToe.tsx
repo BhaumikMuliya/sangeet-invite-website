@@ -74,14 +74,14 @@ export function TicTacToe() {
 
       <Reveal>
         <Heading kicker="A quick round" title={<>Stars vs<br />disco</>} align="left" />
-        <Drift as="p" className="caps mt-5 text-[10px] text-white/50">
+        <p className="caps mt-5 text-[10px] text-white/50">
           You <Star filled className="inline w-3 align-[-1px]" /> {score.P} <span className="mx-2 text-white/20">/</span> {score.B}{" "}
           <GlitterBall string={0} className="inline w-3 align-[-1px]" /> Disco
-        </Drift>
+        </p>
       </Reveal>
 
       <Reveal className="relative mx-auto mt-12 aspect-square w-full max-w-[280px]">
-        <Drift strength={0.6} className="absolute inset-0">
+        <div className="absolute inset-0">
         {/* hand-drawn grid */}
         <svg viewBox="0 0 300 300" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
           <g fill="none" stroke="url(#gold)" strokeWidth="3" strokeLinecap="round">
@@ -111,15 +111,15 @@ export function TicTacToe() {
             );
           })}
         </div>
-        </Drift>
+        </div>
       </Reveal>
 
-      <div className="mt-10 text-center" aria-live="polite">
-        <Drift as="p" className="caps text-[10px] text-white/70">
+      <Drift className="mt-10 text-center" aria-live="polite">
+        <p className="caps text-[10px] text-white/70">
           {status}
-        </Drift>
+        </p>
         {result ? (
-          <Drift as="span" className="mt-5">
+          <span className="mt-5">
             <button
               type="button"
               onClick={() => setBoard(Array(9).fill(null))}
@@ -127,9 +127,9 @@ export function TicTacToe() {
             >
               Play again
             </button>
-          </Drift>
+          </span>
         ) : null}
-      </div>
+      </Drift>
     </section>
   );
 }
