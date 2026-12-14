@@ -196,3 +196,58 @@ main section[id] {
   0% { transform: scale(0.86) rotate(-4deg); }
   100% { transform: none; }
 }
+
+/* ── RSVP ─────────────────────────────────────────────── */
+
+/* each step slides in */
+.step-in { animation: step-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes step-in {
+  from { opacity: 0; transform: translate3d(24px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* guest-count disco balls drop in on their strings */
+.ball-drop { transform-origin: 50% 0; animation: ball-drop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes ball-drop {
+  from { transform: translate3d(0, -60px, 0) rotate(-12deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* dance-floor slider: gold hairline track, disco-ball thumb */
+.floor-range { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; background: transparent; }
+.floor-range::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, #b8862f, #fbe7b0, #b8862f); border-radius: 2px; }
+.floor-range::-moz-range-track { height: 2px; background: linear-gradient(90deg, #b8862f, #fbe7b0, #b8862f); border-radius: 2px; }
+.floor-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 34px; height: 34px; margin-top: -16px; border: 0;
+  background: url(/icon.svg) center / contain no-repeat; cursor: grab;
+}
+.floor-range::-moz-range-thumb { width: 34px; height: 34px; border: 0; background: url(/icon.svg) center / contain no-repeat; cursor: grab; }
+.floor-range:focus-visible { outline: 1px solid #d9b25f; outline-offset: 6px; border-radius: 4px; }
+
+/* the pass swings down from above and settles */
+.pass-in { transform-origin: 50% 0; animation: pass-in 1.2s cubic-bezier(0.25, 1, 0.4, 1) both; }
+@keyframes pass-in {
+  0% { transform: translate3d(0, -110vh, 0) rotate(-10deg); }
+  55% { transform: translate3d(0, 18px, 0) rotate(5deg); }
+  75% { transform: translate3d(0, -6px, 0) rotate(-2.5deg); }
+  90% { transform: rotate(1deg); }
+  100% { transform: none; }
+}
+/* a band of light sweeps across the foil, now and then */
+.pass-shine {
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 244, 214, 0.28) 48%, rgba(255, 255, 255, 0.05) 55%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  animation: pass-shine 4.5s ease-in-out 1.2s infinite;
+}
+@keyframes pass-shine {
+  0% { background-position: 150% 0; }
+  35%, 100% { background-position: -60% 0; }
+}
+/* short phones (iPhone SE and smaller): shrink the pass so it and its buttons fit */
+@media (max-height: 720px) {
+  .pass-fit { zoom: 0.86; }
+}
+@media (max-height: 600px) {
+  .pass-fit { zoom: 0.74; }
+}

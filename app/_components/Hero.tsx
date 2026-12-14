@@ -39,7 +39,7 @@ export function Hero() {
   const { mode, needsPermission, enable } = useMotion();
 
   return (
-    <section className="relative min-h-[100svh] overflow-hidden px-8 pb-24 pt-[230px] text-center">
+    <section className="relative min-h-[100svh] overflow-hidden px-8 pb-40 pt-[230px] text-center">
       {/* hanging disco balls */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[260px]" data-float="tilt" aria-hidden>
         {BALLS.map(([left, string, w, d, delay]) => (
@@ -124,6 +124,9 @@ export function Hero() {
             )}
           </span>
         </p>
+        <a href="#rsvp" className="caps mt-8 inline-flex rounded-full border border-gold/70 px-7 py-3 text-[10px] text-gold-soft transition hover:bg-gold/10 active:scale-95">
+          RSVP
+        </a>
       </Drift>
 
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2" aria-hidden>

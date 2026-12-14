@@ -61,8 +61,9 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
         t = `translate3d(${(x * d * 34).toFixed(1)}px,${(y * d * 34 - sp * d * 160).toFixed(1)}px,0)`;
       } else {
         // -1 above the screen centre … 0 centred … 1 below; skip things well off screen
+        // (tilt items are exempt: they can live in fixed overlays like the guest pass)
         const vy = (it.center - sy - vh / 2) / vh;
-        if (vy < -1.4 || vy > 1.4) continue;
+        if (it.kind !== "tilt" && (vy < -1.4 || vy > 1.4)) continue;
         if (it.kind === "art") {
           const d = it.depth * amp;
           t = `translate3d(${(x * d * 34).toFixed(1)}px,${(y * d * 34 + vy * d * 90).toFixed(1)}px,0)`;

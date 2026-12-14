@@ -16,6 +16,7 @@ Everything is in **`app/_lib/event-config.ts`**:
 | --- | --- |
 | Couple, headline, date/time, venue, dress code, hashtag, hosts | `EVENT` |
 | 🗺️ Google Maps link | `EVENT.venue.mapsUrl` |
+| 📮 RSVP → Google Sheets, reply-by date, max guests | `EVENT.rsvp` (setup: [apps-script/README.md](apps-script/README.md)) |
 | 🎧 Spotify playlist embed | `EVENT.spotifyPlaylistId` |
 
 The Him/Her outfit lists are in `WARDROBE` at the top of `app/_components/OutfitWheel.tsx`. The drum kit (`DrumKit.tsx`) synthesises its sounds in `app/_lib/audio.ts`, and the tic-tac-toe bot lives in `app/_lib/ttt-bot.ts` (`MISTAKE_RATE` sets how beatable it is).

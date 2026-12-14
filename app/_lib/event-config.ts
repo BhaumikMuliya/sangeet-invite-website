@@ -37,6 +37,19 @@ export const EVENT = {
     detail: "Anything which makes you comfortably move your body and make it glow.",
   },
 
+  rsvp: {
+    /**
+     * 📮 GOOGLE SHEETS: paste your Apps Script web-app URL here
+     * (see apps-script/README.md). Left empty, the form runs in demo mode:
+     * it works end to end but saves nothing.
+     */
+    endpoint: "" as string,
+    /** After this moment the form closes (ISO with timezone). */
+    deadlineISO: "2027-01-15T23:59:00+05:30",
+    deadlineLabel: "15 January",
+    maxGuests: 6,
+  },
+
   /**
    * 🎧 SPOTIFY: playlist ID from a link like
    * https://open.spotify.com/playlist/37i9dQZF1DX2ktNbDFDPWZ → "37i9dQZF1DX2ktNbDFDPWZ"
