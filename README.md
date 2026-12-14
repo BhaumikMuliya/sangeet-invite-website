@@ -20,6 +20,8 @@ Everything is in **`app/_lib/event-config.ts`**:
 
 The Him/Her outfit lists are in `WARDROBE` at the top of `app/_components/OutfitWheel.tsx`. The drum kit (`DrumKit.tsx`) synthesises its sounds in `app/_lib/audio.ts`, and the tic-tac-toe bot lives in `app/_lib/ttt-bot.ts` (`MISTAKE_RATE` sets how beatable it is).
 
+**Link previews & icons:** the share image is generated at build time by `app/opengraph-image.tsx` from the same config (fonts in `app/_og`, all SIL Open Font License). The favicon is `app/icon.svg`, and the iPhone home-screen icon is `app/apple-icon.tsx`. Previews need the site's full address: on Vercel that's automatic; on any other host set `NEXT_PUBLIC_SITE_URL=https://your-domain` when building. The page is marked `noindex` so the private invite stays out of search results.
+
 **Personalised links:** send `https://your-site/?to=Priya` and the invite opens with "Dear Priya".
 
 ## How it's built
