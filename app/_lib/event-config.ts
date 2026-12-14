@@ -43,7 +43,7 @@ export const EVENT = {
      * (see apps-script/README.md). Left empty, the form runs in demo mode:
      * it works end to end but saves nothing.
      */
-    endpoint: "" as string,
+    endpoint: "https://script.google.com/macros/s/AKfycbzLo_Iqclr1DYmNmplXJ6dn9C_n7zHXN5JfEcadl4tnxFNXgEy2-fAuB2f01IzS9TSd/exec" as string,
     /** After this moment the form closes (ISO with timezone). */
     deadlineISO: "2027-01-15T23:59:00+05:30",
     deadlineLabel: "15 January",
