@@ -20,6 +20,7 @@
   --tx: 0;
   --ty: 0;
   --sp: 0;
+  --amp: 1; /* overall motion strength */
   color-scheme: dark;
 }
 
@@ -77,18 +78,40 @@ button {
 
 /* ───────────── motion-driven layers ───────────── */
 
+/* Art: drifts with tilt, and moves faster than the scroll as it passes through view. */
 .parallax {
   --d: 1;
   transform: translate3d(
-    calc(var(--tx) * var(--d) * 18px),
-    calc(var(--ty) * var(--d) * 18px - var(--sp) * var(--d) * 140px),
+    calc(var(--tx) * var(--d) * var(--amp) * 34px),
+    calc(var(--ty) * var(--d) * var(--amp) * 34px + var(--vy, 0) * var(--d) * var(--amp) * 90px),
+    0
+  );
+  will-change: transform;
+}
+
+/* Fixed backdrop pieces: follow overall page scroll instead. */
+.parallax-fixed {
+  --d: 1;
+  transform: translate3d(
+    calc(var(--tx) * var(--d) * var(--amp) * 34px),
+    calc(var(--ty) * var(--d) * var(--amp) * 34px - var(--sp) * var(--d) * var(--amp) * 160px),
+    0
+  );
+  will-change: transform;
+}
+
+/* Text: a smaller drift the opposite way, so words and art float against each other. */
+.counter {
+  transform: translate3d(
+    calc(var(--tx) * var(--amp) * -10px),
+    calc(var(--ty) * var(--amp) * -10px - var(--vy, 0) * var(--amp) * 22px),
     0
   );
   will-change: transform;
 }
 
 .tilt {
-  transform: perspective(1200px) rotateX(calc(var(--ty) * -5deg)) rotateY(calc(var(--tx) * 6deg));
+  transform: perspective(1200px) rotateX(calc(var(--ty) * var(--amp) * -5deg)) rotateY(calc(var(--tx) * var(--amp) * 6deg));
   will-change: transform;
 }
 
@@ -167,7 +190,8 @@ main section[id] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tilt, .parallax { transform: none; }
+  /* gentler, not off: the floating is part of the design */
+  :root { --amp: 0.5; }
   .drift, .swing, .spin-slow { animation: none; }
   html { scroll-behavior: auto; }
 }

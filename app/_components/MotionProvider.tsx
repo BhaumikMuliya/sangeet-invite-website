@@ -93,19 +93,43 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
   }, [onOrient]);
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.35 : 1;
+    /**
+     * Per-element scroll position: every [data-float] gets --vy, its parent's
+     * distance from the middle of the screen (-1 above … 0 centred … 1 below).
+     * Art and text use it in opposite directions (see .parallax / .counter).
+     * All rects are read first, then all vars written, to avoid layout thrash.
+     */
+    let floatRaf = 0;
+    const measureFloats = () => {
+      floatRaf = 0;
+      const els = document.querySelectorAll<HTMLElement>("[data-float]");
+      const vh = window.innerHeight;
+      const values: number[] = [];
+      els.forEach((el) => {
+        // layout position (offsetTop ignores transforms, so no feedback loop)
+        const op = el.offsetParent as HTMLElement | null;
+        const center = (op ? op.getBoundingClientRect().top : 0) + el.offsetTop + el.offsetHeight / 2;
+        values.push(Math.max(-1.5, Math.min(1.5, (center - vh / 2) / vh)));
+      });
+      els.forEach((el, i) => el.style.setProperty("--vy", values[i].toFixed(4)));
+    };
+    const queueFloats = () => {
+      if (!floatRaf) floatRaf = requestAnimationFrame(measureFloats);
+    };
 
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       target.current.s = max > 0 ? window.scrollY / max : 0;
       kick();
+      queueFloats();
     };
+    window.addEventListener("resize", queueFloats);
 
     const fine = window.matchMedia("(pointer: fine)").matches;
     const onMouse = (e: MouseEvent) => {
       if (gyroOn.current) return;
-      target.current.x = ((e.clientX / window.innerWidth) * 2 - 1) * reduce;
-      target.current.y = ((e.clientY / window.innerHeight) * 2 - 1) * reduce;
+      target.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+      target.current.y = (e.clientY / window.innerHeight) * 2 - 1;
       kick();
     };
     const onFirstMouse = () => setMode((m) => (m === "gyro" ? m : "mouse"));
@@ -124,6 +148,8 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", queueFloats);
+      cancelAnimationFrame(floatRaf);
       window.removeEventListener("mousemove", onMouse);
       window.removeEventListener("mousemove", onFirstMouse);
       window.removeEventListener("deviceorientation", onOrient);

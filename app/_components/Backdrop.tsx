@@ -33,31 +33,31 @@ export function Backdrop() {
 
       {/* desktop-only pieces flanking the invite */}
       <div className="hidden lg:block">
-        <div className="parallax absolute left-[6vw] top-0" style={{ ["--d" as string]: 0.4 }}>
+        <div className="parallax-fixed absolute left-[6vw] top-0" style={{ ["--d" as string]: 0.4 }}>
           <div className="swing">
             <GlitterBall string={160} className="w-28" />
           </div>
         </div>
-        <div className="parallax absolute left-[16vw] top-0" style={{ ["--d" as string]: 0.6 }}>
+        <div className="parallax-fixed absolute left-[16vw] top-0" style={{ ["--d" as string]: 0.6 }}>
           <div className="swing" style={{ animationDelay: "-2s" }}>
             <GlitterBall string={60} className="w-16" />
           </div>
         </div>
-        <div className="parallax absolute right-[8vw] top-0" style={{ ["--d" as string]: 0.5 }}>
+        <div className="parallax-fixed absolute right-[8vw] top-0" style={{ ["--d" as string]: 0.5 }}>
           <div className="swing" style={{ animationDelay: "-1s" }}>
             <GlitterBall string={110} className="w-24" />
           </div>
         </div>
-        <div className="parallax absolute -left-16 bottom-[8vh] opacity-80" style={{ ["--d" as string]: 0.3 }}>
+        <div className="parallax-fixed absolute -left-16 bottom-[8vh] opacity-80" style={{ ["--d" as string]: 0.3 }}>
           <Vinyl className="spin-slow w-72" />
         </div>
-        <div className="parallax absolute bottom-[10vh] right-[5vw] rotate-[-18deg] opacity-80" style={{ ["--d" as string]: 0.5 }}>
+        <div className="parallax-fixed absolute bottom-[10vh] right-[5vw] rotate-[-18deg] opacity-80" style={{ ["--d" as string]: 0.5 }}>
           <Cassette className="w-64" />
         </div>
-        <div className="parallax absolute left-[22vw] top-[52vh]" style={{ ["--d" as string]: 0.8 }}>
+        <div className="parallax-fixed absolute left-[22vw] top-[52vh]" style={{ ["--d" as string]: 0.8 }}>
           <Notes className="w-14 -rotate-12" />
         </div>
-        <div className="parallax absolute right-[20vw] top-[40vh]" style={{ ["--d" as string]: 0.7 }}>
+        <div className="parallax-fixed absolute right-[20vw] top-[40vh]" style={{ ["--d" as string]: 0.7 }}>
           <Notes className="w-12 rotate-12" />
         </div>
       </div>

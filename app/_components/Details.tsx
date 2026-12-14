@@ -66,10 +66,10 @@ export function Details() {
       <Float className="right-24 top-48" depth={0.8} drift={false}>
         <Star className="twinkle w-6" />
       </Float>
-      <Float className="left-6 top-[440px]" depth={1} rotate={-10} delay={-4}>
+      <Float className="right-12 top-[330px]" depth={1} rotate={-10} delay={-4}>
         <Note className="w-6" />
       </Float>
-      <Float className="right-10 top-[600px]" depth={0.7}>
+      <Float className="left-10 top-[540px]" depth={0.7}>
         <Star filled className="twinkle w-4" />
       </Float>
       <Float className="-right-16 bottom-6" depth={0.6} rotate={-22} drift={false}>

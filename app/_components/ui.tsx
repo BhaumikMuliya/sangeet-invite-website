@@ -22,7 +22,9 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
   }, []);
   return (
     <div ref={ref} className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms` }}>
-      {children}
+      <div className="counter" data-float>
+        {children}
+      </div>
     </div>
   );
 }
@@ -47,7 +49,7 @@ export function Float({
   drift?: boolean;
 }) {
   return (
-    <div className={`parallax pointer-events-none absolute ${className}`} style={{ ["--d" as string]: depth }} aria-hidden>
+    <div className={`parallax pointer-events-none absolute ${className}`} style={{ ["--d" as string]: depth }} data-float aria-hidden>
       <div
         className={drift ? "drift" : ""}
         style={{ ["--r0" as string]: `${rotate}deg`, transform: drift ? undefined : `rotate(${rotate}deg)`, animationDelay: `${delay}s` }}

@@ -42,7 +42,7 @@ export function Hero() {
       {/* hanging disco balls */}
       <div className="tilt pointer-events-none absolute inset-x-0 top-0 h-[260px]" aria-hidden>
         {BALLS.map(([left, string, w, d, delay]) => (
-          <div key={left} className="parallax absolute top-0" style={{ left: `${left}%`, ["--d" as string]: d }}>
+          <div key={left} className="parallax absolute top-0" style={{ left: `${left}%`, ["--d" as string]: d }} data-float>
             <div className="swing" style={{ animationDelay: `${delay}s` }}>
               <GlitterBall string={string} style={{ width: w }} />
             </div>
@@ -61,7 +61,7 @@ export function Hero() {
         </button>
       ) : null}
 
-      <div className="relative">
+      <div className="counter relative" data-float>
         {guest ? <p className="fade-in font-script text-3xl text-gold-soft">Dear {guest},</p> : null}
         <p className="caps mt-4 text-xs text-white/85">Join us for a</p>
 
