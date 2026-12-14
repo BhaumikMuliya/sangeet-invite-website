@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { buzz, playTick, playWhoosh } from "../_lib/audio";
 import { burst } from "../_lib/confetti";
 import { EVENT } from "../_lib/event-config";
-import { PROMISES, type Rsvp as RsvpData, newRsvpId, submitRsvp, useRsvpOpen, useSavedRsvp } from "../_lib/rsvp";
+import { PERSONAS, type Rsvp as RsvpData, newRsvpId, submitRsvp, useRsvpOpen, useSavedRsvp } from "../_lib/rsvp";
 import { useGuestName } from "../_lib/store";
 import { GlitterBall, Marigold, Sparkle, Star } from "./GoldArt";
 import { PassModal } from "./PassModal";
@@ -25,7 +25,7 @@ const quiet = "caps inline-flex items-center gap-2 text-[10px] text-white/50 tra
 function Frame({ question, children, footer }: { question: React.ReactNode; children: React.ReactNode; footer: React.ReactNode }) {
   return (
     <div className="flex h-[300px] flex-col">
-      <div className="caps text-center text-[10px] leading-relaxed text-white/60">{question}</div>
+      <div className="caps text-center text-[11px] leading-relaxed text-white/75">{question}</div>
       <div className="flex flex-1 flex-col items-center justify-center text-center">{children}</div>
       <div className="flex h-12 items-center justify-between">{footer}</div>
     </div>
@@ -84,7 +84,7 @@ export function Rsvp() {
 
   const startEdit = () => {
     if (saved) {
-      const floor = Math.max(0, PROMISES.indexOf(saved.promise as (typeof PROMISES)[number]));
+      const floor = Math.max(0, PERSONAS.findIndex((p) => p.title === saved.promise));
       setDraft({ name: saved.name, attending: saved.attending, guests: Math.max(1, saved.guests), floor, note: saved.note });
     }
     setStep("name");
@@ -101,7 +101,7 @@ export function Rsvp() {
       name: form.name.trim(),
       attending: form.attending,
       guests: form.attending ? form.guests : 0,
-      promise: form.attending ? PROMISES[form.floor] : "",
+      promise: form.attending ? PERSONAS[form.floor].title : "",
       note: form.note.trim(),
       submittedAt: new Date().toISOString(),
     };
@@ -182,7 +182,7 @@ export function Rsvp() {
                       placeholder="Your name"
                       autoComplete="name"
                       enterKeyHint="next"
-                      className="w-full border-b border-gold/50 bg-transparent pb-2 text-center font-script text-[40px] leading-tight text-white outline-none transition placeholder:text-white/20 focus:border-gold"
+                      className="w-full border-b border-gold/50 bg-transparent pb-3 text-center font-sans text-[24px] font-medium tracking-wide text-white outline-none transition placeholder:font-normal placeholder:text-white/25 focus:border-gold"
                     />
                     <p className="mt-3 text-xs text-white/35">As you&apos;d like it on your pass</p>
                   </Frame>
@@ -227,7 +227,7 @@ export function Rsvp() {
                           >
                             {yes ? <GlitterBall string={0} className="w-[58px]" /> : <Star className={`w-[50px] transition ${on ? "" : "opacity-70"}`} />}
                           </span>
-                          <span className={`mt-4 whitespace-nowrap font-script text-[26px] leading-none transition ${on || form.attending == null ? "text-white" : "text-white/45"}`}>
+                          <span className={`mt-4 whitespace-nowrap font-sans text-[15px] font-semibold tracking-wide transition ${on || form.attending == null ? "text-white" : "text-white/45"}`}>
                             {yes ? "Count me in" : "Can't make it"}
                           </span>
                         </button>
@@ -279,7 +279,7 @@ export function Rsvp() {
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
-                  <p className="mt-4 font-script text-[26px] leading-none text-gold-soft">{form.guests === 1 ? "Just me" : `Me + ${form.guests - 1}`}</p>
+                  <p className="mt-4 font-sans text-[15px] font-medium tracking-wide text-gold-soft">{form.guests === 1 ? "Just me" : `Me + ${form.guests - 1}`}</p>
                 </Frame>
               ) : null}
 
@@ -287,14 +287,15 @@ export function Rsvp() {
                 <Frame question="Your dance-floor promise" footer={<BackNext back={back} next={next} />}>
                   {/* the ball spins faster the bolder the promise */}
                   <GlitterBall string={0} className="spin-record w-14" style={{ animationDuration: `${[6, 4, 2.4, 1.4, 0.7][form.floor]}s` }} />
-                  <p key={form.floor} className="fade-in mt-4 h-10 whitespace-nowrap font-script text-[34px] leading-10 text-white">
-                    {PROMISES[form.floor]}
-                  </p>
+                  <div key={form.floor} className="fade-in mt-4 h-[64px]">
+                    <p className="font-sans text-[19px] font-semibold tracking-wide text-white">{PERSONAS[form.floor].title}</p>
+                    <p className="mt-1.5 text-[13px] leading-snug text-white/60">{PERSONAS[form.floor].line}</p>
+                  </div>
                   <div className="mt-4 w-full">
                     <input
                       type="range"
                       min={0}
-                      max={PROMISES.length - 1}
+                      max={PERSONAS.length - 1}
                       step={1}
                       value={form.floor}
                       onChange={(e) => {
@@ -303,7 +304,7 @@ export function Rsvp() {
                         buzz(6);
                       }}
                       aria-label="Dance-floor promise"
-                      aria-valuetext={PROMISES[form.floor]}
+                      aria-valuetext={`${PERSONAS[form.floor].title}: ${PERSONAS[form.floor].line}`}
                       className="floor-range"
                     />
                     <div className="caps flex justify-between text-[8px] text-white/35">

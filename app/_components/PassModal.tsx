@@ -39,14 +39,15 @@ function Pass({ r }: { r: Rsvp }) {
       <p className="caps text-[8px] text-gold-soft/70">Guest</p>
       <p className="mt-1 truncate font-script text-[38px] leading-tight">{r.name}</p>
 
-      <div className="mt-4 grid grid-cols-2 divide-x divide-gold/30">
+      {/* the count needs little room; the persona gets the rest */}
+      <div className="mt-4 grid grid-cols-[76px_1fr] items-center divide-x divide-gold/30">
         <div>
           <p className="caps text-[8px] text-gold-soft/70">Admit</p>
-          <p className="mt-1 font-display text-3xl">{r.guests}</p>
+          <p className="mt-1 font-display text-3xl leading-9">{r.guests}</p>
         </div>
-        <div>
+        <div className="pl-3">
           <p className="caps text-[8px] text-gold-soft/70">On the floor</p>
-          <p className="gold-text mt-1 font-script text-2xl leading-9">{r.promise}</p>
+          <p className="gold-text mt-1 whitespace-nowrap font-sans text-[14px] font-semibold leading-9 tracking-wide">{r.promise}</p>
         </div>
       </div>
 

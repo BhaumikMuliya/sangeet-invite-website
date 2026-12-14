@@ -169,9 +169,10 @@ export async function renderPass(r: Rsvp): Promise<Blob> {
   fit(ctx, r.name, (px) => `${px}px ${dafoe}`, 100, 680);
   ctx.fillText(r.name, W / 2, 840);
 
-  // admit + dance floor
-  const colL = 270;
-  const colR = 630;
+  // admit + dance floor: a narrow column for the count, the rest for the persona
+  const divider = 330;
+  const colL = (100 + divider) / 2;
+  const colR = (divider + W - 100) / 2;
   ctx.fillStyle = "rgba(241,220,162,.7)";
   ctx.font = `600 20px ${mont}`;
   spaced(ctx, "ADMIT", colL, 935, 7);
@@ -179,14 +180,14 @@ export async function renderPass(r: Rsvp): Promise<Blob> {
   ctx.fillStyle = "#ffffff";
   ctx.font = `80px ${anton}`;
   ctx.fillText(String(r.guests), colL, 1030);
-  ctx.fillStyle = goldGradient(ctx, colR - 150, 960, colR + 150, 1030);
-  fit(ctx, r.promise, (px) => `${px}px ${dafoe}`, 58, 330);
-  ctx.fillText(r.promise, colR, 1020);
+  ctx.fillStyle = goldGradient(ctx, colR - 200, 960, colR + 200, 1030);
+  fit(ctx, r.promise, (px) => `600 ${px}px ${mont}`, 40, 400);
+  ctx.fillText(r.promise, colR, 1014);
   ctx.strokeStyle = "rgba(217,178,95,.35)";
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(W / 2, 905);
-  ctx.lineTo(W / 2, 1045);
+  ctx.moveTo(divider, 905);
+  ctx.lineTo(divider, 1045);
   ctx.stroke();
 
   // when & where

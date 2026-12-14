@@ -3,8 +3,17 @@
 import { useSyncExternalStore } from "react";
 import { EVENT } from "./event-config";
 
-/** How confident the guest is on the dance floor (the slider in the RSVP). */
-export const PROMISES = ["Corner swayer", "Toe tapper", "Thumka ready", "Hookstep pro", "Floor owner"] as const;
+/**
+ * Dance-floor personas for the RSVP slider, shy → unstoppable.
+ * `title` is saved to the Sheet and printed on the pass; `line` explains it in the form.
+ */
+export const PERSONAS = [
+  { title: "The Wallflower", line: "Just vibing in the corner" },
+  { title: "The Two-Stepper", line: "Keeping it safe and rhythmic" },
+  { title: "The Hype Person", line: "Cheering everyone else on" },
+  { title: "The Main Character", line: "Solo dance breaks guaranteed" },
+  { title: "The Final Boss", line: "Last one standing when the lights come on" },
+] as const;
 
 export type Rsvp = {
   id: string; // random, lets a guest edit their own row in the Sheet
