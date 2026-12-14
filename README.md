@@ -17,9 +17,8 @@ Everything is in **`app/_lib/event-config.ts`**:
 | Couple, headline, date/time, venue, dress code, hashtag, hosts | `EVENT` |
 | 🗺️ Google Maps link | `EVENT.venue.mapsUrl` |
 | 🎧 Spotify playlist embed | `EVENT.spotifyPlaylistId` |
-| Setlist songs | `SETLIST` |
 
-The outfit wheel options are at the top of `app/_components/OutfitWheel.tsx`.
+The Him/Her outfit lists are in `WARDROBE` at the top of `app/_components/OutfitWheel.tsx`. The drum kit (`DrumKit.tsx`) synthesises its sounds in `app/_lib/audio.ts`, and the tic-tac-toe bot lives in `app/_lib/ttt-bot.ts` (`MISTAKE_RATE` sets how beatable it is).
 
 **Personalised links:** send `https://your-site/?to=Priya` and the invite opens with "Dear Priya".
 

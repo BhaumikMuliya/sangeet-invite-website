@@ -26,7 +26,7 @@ export function Backdrop() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-10%,#1d1c40_0%,#0a0a10_60%)]" />
 
       {DOTS.map((d, i) => (
-        <span key={i} className="twinkle absolute" style={{ left: `${d.left}%`, top: `${d.top}%`, width: d.size, height: d.size, animationDelay: `${d.delay}s` }}>
+        <span key={i} className="twinkle soft absolute" style={{ left: `${d.left}%`, top: `${d.top}%`, width: d.size, height: d.size, animationDelay: `${d.delay}s` }}>
           {d.star ? <Star filled className="h-full w-full" /> : <Sparkle className="h-full w-full" />}
         </span>
       ))}
@@ -48,17 +48,17 @@ export function Backdrop() {
             <GlitterBall string={110} className="w-24" />
           </div>
         </div>
-        <div className="parallax-fixed absolute -left-16 bottom-[8vh] opacity-80" style={{ ["--d" as string]: 0.3 }}>
-          <Vinyl className="spin-slow w-72" />
+        <div className="parallax-fixed absolute -left-16 bottom-[8vh]" style={{ ["--d" as string]: 0.3 }}>
+          <Vinyl className="spin-slow soft w-72" />
         </div>
-        <div className="parallax-fixed absolute bottom-[10vh] right-[5vw] rotate-[-18deg] opacity-80" style={{ ["--d" as string]: 0.5 }}>
-          <Cassette className="w-64" />
+        <div className="parallax-fixed absolute bottom-[10vh] right-[5vw] rotate-[-18deg]" style={{ ["--d" as string]: 0.5 }}>
+          <Cassette className="soft w-64" />
         </div>
         <div className="parallax-fixed absolute left-[22vw] top-[52vh]" style={{ ["--d" as string]: 0.8 }}>
-          <Notes className="w-14 -rotate-12" />
+          <Notes className="soft w-14 -rotate-12" />
         </div>
         <div className="parallax-fixed absolute right-[20vw] top-[40vh]" style={{ ["--d" as string]: 0.7 }}>
-          <Notes className="w-12 rotate-12" />
+          <Notes className="soft w-12 rotate-12" />
         </div>
       </div>
     </div>

@@ -181,3 +181,83 @@ export function Squiggle({ className, style }: P) {
     </svg>
   );
 }
+
+/* ── wardrobe ─────────────────────────────────────────── */
+
+export function KurtaArt({ className, style }: P) {
+  return (
+    <svg viewBox="0 0 100 120" className={className} style={style} aria-hidden>
+      <path d="M38 8 L50 20 L62 8 L82 16 L96 52 L84 56 L76 38 L78 112 H22 L24 38 L16 56 L4 52 L18 16 Z" {...line} strokeWidth={2.6} />
+      <path d="M50 20 V62" {...line} strokeWidth={2} />
+      <path d="M46 30 h1 M46 40 h1 M46 50 h1" {...line} strokeWidth={3} />
+      <path d="M24 100 H76" {...line} strokeWidth={1.6} strokeDasharray="3 5" />
+    </svg>
+  );
+}
+
+export function LehengaArt({ className, style }: P) {
+  return (
+    <svg viewBox="0 0 100 120" className={className} style={style} aria-hidden>
+      <path d="M36 6 Q50 18 64 6 L70 14 L66 34 H34 L30 14 Z" {...line} strokeWidth={2.6} />
+      <path d="M34 40 H66 L94 112 Q50 120 6 112 Z" {...line} strokeWidth={2.6} />
+      <path d="M50 42 L46 114 M40 42 L26 112 M60 42 L72 112" {...line} strokeWidth={1.4} />
+      <path d="M10 104 Q50 112 90 104" {...line} strokeWidth={1.6} strokeDasharray="3 5" />
+      <path d="M64 14 Q90 40 84 80" {...line} strokeWidth={1.4} strokeDasharray="2 4" />
+    </svg>
+  );
+}
+
+/* ── drum kit ─────────────────────────────────────────── */
+
+export function KickArt({ className, style }: P) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden>
+      <circle cx="50" cy="46" r="38" {...line} strokeWidth={2.6} />
+      <circle cx="50" cy="46" r="31" {...line} strokeWidth={1.4} />
+      <circle cx="50" cy="46" r="10" {...line} strokeWidth={1.8} />
+      <path d="M22 76 L14 96 M78 76 L86 96 M40 92 H60 L56 84" {...line} strokeWidth={2.2} />
+    </svg>
+  );
+}
+
+export function SnareArt({ className, style }: P) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden>
+      <ellipse cx="50" cy="42" rx="36" ry="10" {...line} strokeWidth={2.4} />
+      <path d="M14 42 V66 Q50 82 86 66 V42" {...line} strokeWidth={2.4} />
+      <path d="M26 50 V72 M50 53 V76 M74 50 V72" {...line} strokeWidth={1.6} />
+      <path d="M24 8 L56 36 M80 10 L48 36" {...line} strokeWidth={2.4} />
+    </svg>
+  );
+}
+
+export function HiHatArt({ className, style }: P) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden>
+      <path d="M12 28 Q50 14 88 28 Q50 24 12 28 Z" {...line} strokeWidth={2.2} />
+      <path d="M12 36 Q50 50 88 36 Q50 40 12 36 Z" {...line} strokeWidth={2.2} />
+      <path d="M50 12 V92 M36 92 H64 M50 80 L34 92 M50 80 L66 92" {...line} strokeWidth={2} />
+    </svg>
+  );
+}
+
+export function TomArt({ className, style }: P) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden>
+      <ellipse cx="50" cy="28" rx="28" ry="9" {...line} strokeWidth={2.4} />
+      <path d="M22 28 V70 Q50 84 78 70 V28" {...line} strokeWidth={2.4} />
+      <path d="M32 36 V76 M50 38 V80 M68 36 V76" {...line} strokeWidth={1.4} />
+      <path d="M50 80 V96" {...line} strokeWidth={2} />
+    </svg>
+  );
+}
+
+export function CrashArt({ className, style }: P) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden>
+      <path d="M6 34 Q50 6 94 26 Q52 30 6 34 Z" {...line} strokeWidth={2.2} />
+      <circle cx="50" cy="19" r="3" fill="url(#gold)" />
+      <path d="M50 24 V92 M34 92 H66 M50 80 L36 92 M50 80 L64 92" {...line} strokeWidth={2} />
+    </svg>
+  );
+}

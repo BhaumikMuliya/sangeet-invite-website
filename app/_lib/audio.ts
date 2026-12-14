@@ -94,97 +94,76 @@ export function tilli(t?: number, vel = 1) {
   o.stop(at + 0.15);
 }
 
-/** A quick bhangra phrase. */
-export function playDhol() {
+/* ── Drum kit (all accept an optional AudioContext time `t` for scheduling) ── */
+
+export function kick(t?: number, vel = 1) {
   const e = getAudio();
   if (!e) return;
-  const t = e.ctx.currentTime + 0.01;
-  const s = 0.115;
-  dagga(t);
-  tilli(t, 0.7);
-  tilli(t + s * 1.5, 0.8);
-  tilli(t + s * 2, 0.6);
-  dagga(t + s * 3, 0.8);
-  tilli(t + s * 4, 0.9);
-  dagga(t + s * 5, 1);
-  tilli(t + s * 5, 0.6);
+  const at = t ?? e.ctx.currentTime;
+  const o = e.ctx.createOscillator();
+  o.type = "sine";
+  o.frequency.setValueAtTime(155, at);
+  o.frequency.exponentialRampToValueAtTime(42, at + 0.14);
+  o.connect(env(e, at, 1 * vel, 0.003, 0.38)).connect(e.out);
+  o.start(at);
+  o.stop(at + 0.45);
+  noiseBurst(e, at, 0.015, "highpass", 3000, 0.7, 0.25 * vel);
 }
 
-/* ── DJ airhorn ──────────────────────────────────────── */
-export function playAirhorn() {
+export function snare(t?: number, vel = 1) {
   const e = getAudio();
   if (!e) return;
-  const t0 = e.ctx.currentTime + 0.01;
-  const blasts: [number, number][] = [
-    [0, 0.12],
-    [0.17, 0.12],
-    [0.34, 0.6],
-  ];
-  for (const [start, len] of blasts) {
-    const t = t0 + start;
-    const lp = e.ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 2800;
-    const g = e.ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.22, t + 0.015);
-    g.gain.setValueAtTime(0.22, t + len - 0.04);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.06);
-    lp.connect(g).connect(e.out);
-    for (const [f, d] of [
-      [392, -8],
-      [392, 9],
-      [494, 0],
-      [588, 4],
-    ]) {
-      const o = e.ctx.createOscillator();
-      o.type = "sawtooth";
-      o.frequency.setValueAtTime(f, t);
-      if (len > 0.3) o.frequency.linearRampToValueAtTime(f * 0.94, t + len);
-      o.detune.value = d;
-      o.connect(lp);
-      o.start(t);
-      o.stop(t + len + 0.1);
-    }
+  const at = t ?? e.ctx.currentTime;
+  noiseBurst(e, at, 0.19, "highpass", 1400, 0.6, 0.75 * vel);
+  const o = e.ctx.createOscillator();
+  o.type = "triangle";
+  o.frequency.setValueAtTime(220, at);
+  o.frequency.exponentialRampToValueAtTime(160, at + 0.08);
+  o.connect(env(e, at, 0.45 * vel, 0.002, 0.1)).connect(e.out);
+  o.start(at);
+  o.stop(at + 0.14);
+}
+
+export function hihat(t?: number, vel = 1, open = false) {
+  const e = getAudio();
+  if (!e) return;
+  const at = t ?? e.ctx.currentTime;
+  noiseBurst(e, at, open ? 0.32 : 0.045, "highpass", 7500, 0.9, 0.42 * vel);
+}
+
+export function tom(t?: number, vel = 1) {
+  const e = getAudio();
+  if (!e) return;
+  const at = t ?? e.ctx.currentTime;
+  const o = e.ctx.createOscillator();
+  o.type = "sine";
+  o.frequency.setValueAtTime(210, at);
+  o.frequency.exponentialRampToValueAtTime(115, at + 0.3);
+  o.connect(env(e, at, 0.8 * vel, 0.003, 0.4)).connect(e.out);
+  o.start(at);
+  o.stop(at + 0.5);
+  noiseBurst(e, at, 0.03, "bandpass", 900, 1, 0.2 * vel);
+}
+
+export function crash(t?: number, vel = 1) {
+  const e = getAudio();
+  if (!e) return;
+  const at = t ?? e.ctx.currentTime;
+  noiseBurst(e, at, 1.4, "highpass", 4800, 0.5, 0.45 * vel);
+  // metallic shimmer: detuned squares through a highpass, like classic drum machines
+  const hp = e.ctx.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.value = 6000;
+  const g = env(e, at, 0.07 * vel, 0.002, 1.1);
+  hp.connect(g).connect(e.out);
+  for (const f of [205, 304, 369, 522, 540, 800]) {
+    const o = e.ctx.createOscillator();
+    o.type = "square";
+    o.frequency.value = f * 1.6;
+    o.connect(hp);
+    o.start(at);
+    o.stop(at + 1.2);
   }
-}
-
-/* ── Bass drop ───────────────────────────────────────── */
-function distortion(e: Engine, amount: number) {
-  const ws = e.ctx.createWaveShaper();
-  const n = 1024;
-  const curve = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const x = (i * 2) / n - 1;
-    curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
-  }
-  ws.curve = curve;
-  return ws;
-}
-
-export function playBassDrop() {
-  const e = getAudio();
-  if (!e) return;
-  const t = e.ctx.currentTime + 0.01;
-  // laser "pew" sweep
-  const p = e.ctx.createOscillator();
-  p.type = "square";
-  p.frequency.setValueAtTime(1400, t);
-  p.frequency.exponentialRampToValueAtTime(70, t + 0.32);
-  p.connect(env(e, t, 0.12, 0.005, 0.3)).connect(e.out);
-  p.start(t);
-  p.stop(t + 0.4);
-  // 808 boom
-  const b = e.ctx.createOscillator();
-  b.type = "sine";
-  const bt = t + 0.3;
-  b.frequency.setValueAtTime(190, bt);
-  b.frequency.exponentialRampToValueAtTime(34, bt + 1.2);
-  const d = distortion(e, 30);
-  b.connect(d).connect(env(e, bt, 0.9, 0.01, 1.5)).connect(e.out);
-  b.start(bt);
-  b.stop(bt + 1.7);
-  noiseBurst(e, bt, 0.25, "lowpass", 200, 0.8, 0.6);
 }
 
 /* ── Clap ────────────────────────────────────────────── */

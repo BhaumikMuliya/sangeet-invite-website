@@ -2,7 +2,7 @@
 
 import { EVENT, coupleNames, mapsHref } from "../_lib/event-config";
 import { Cassette, Note, Notes, Sparkle, Star, Vinyl } from "./GoldArt";
-import { Float, Reveal } from "./ui";
+import { Drift, Float, Reveal } from "./ui";
 
 const toCalStamp = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
@@ -11,7 +11,7 @@ function googleCalHref() {
     action: "TEMPLATE",
     text: `${EVENT.title.join(" ")}: ${coupleNames}`,
     dates: `${toCalStamp(EVENT.startISO)}/${toCalStamp(EVENT.endISO)}`,
-    location: `${EVENT.venue.name}, ${EVENT.venue.area}, ${EVENT.venue.city}`,
+    location: `${EVENT.venue.name}, ${EVENT.venue.city}`,
     details: `Dress code: ${EVENT.dressCode.title}. ${EVENT.dressCode.detail}`,
   });
   return `https://calendar.google.com/calendar/render?${p.toString()}`;
@@ -46,71 +46,97 @@ const link = "caps text-[10px] text-gold-soft underline decoration-gold/50 under
 export function Details() {
   return (
     <section id="details" className="relative overflow-hidden px-8 pb-32 pt-10">
-      {/* vinyl with curved text, half off the left edge */}
-      <Float className="-left-24 top-8" depth={0.5} drift={false}>
-        <div className="relative w-64">
-          <Vinyl className="spin-slow w-64" />
-          {/* curved caption hugging the record's right edge */}
-          <svg viewBox="-20 -20 240 240" className="absolute -inset-[10%] h-[120%] w-[120%]">
-            <path id="vinyl-arc" d="M136.9 -1.5 A108 108 0 0 1 154 193.5" fill="none" />
-            <text fontSize="8.5" fill="#f5f3ee" letterSpacing="3" style={{ fontFamily: "var(--font-montserrat)", fontWeight: 500 }}>
-              <textPath href="#vinyl-arc" startOffset="12%">ON THE DANCE FLOOR</textPath>
-            </text>
-          </svg>
-        </div>
+      {/* vinyl half off the left edge (soft focus) … */}
+      <Float className="-left-24 top-8" depth={0.5}>
+        <Vinyl className="spin-slow w-64" />
+      </Float>
+      {/* … and its curved caption, kept sharp, moving with it */}
+      <Float className="-left-24 top-8" depth={0.5} sharp>
+        <svg viewBox="-20 -20 240 240" className="-m-[25.6px] w-[307px] max-w-none">
+          <path id="vinyl-arc" d="M136.9 -1.5 A108 108 0 0 1 154 193.5" fill="none" />
+          <text fontSize="8.5" fill="#f5f3ee" letterSpacing="3" style={{ fontFamily: "var(--font-montserrat)", fontWeight: 500 }}>
+            <textPath href="#vinyl-arc" startOffset="12%">
+              ON THE DANCE FLOOR
+            </textPath>
+          </text>
+        </svg>
       </Float>
 
-      <Float className="right-8 top-24" depth={1.2} rotate={14} delay={-2}>
+      <Float className="right-8 top-24" depth={1.4} rotate={14} delay={-2}>
         <Notes className="w-12" />
       </Float>
-      <Float className="right-24 top-48" depth={0.8} drift={false}>
+      <Float className="right-24 top-48" depth={0.8} delay={-1}>
         <Star className="twinkle w-6" />
       </Float>
-      <Float className="right-12 top-[330px]" depth={1} rotate={-10} delay={-4}>
+      <Float className="right-12 top-[330px]" depth={1.2} rotate={-10} delay={-4}>
         <Note className="w-6" />
       </Float>
-      <Float className="left-10 top-[540px]" depth={0.7}>
+      <Float className="left-10 top-[540px]" depth={0.9} delay={-3}>
         <Star filled className="twinkle w-4" />
       </Float>
-      <Float className="-right-16 bottom-6" depth={0.6} rotate={-22} drift={false}>
-        <Cassette className="w-60 opacity-90" />
+      <Float className="-right-16 bottom-6" depth={0.7} rotate={-22} delay={-5}>
+        <Cassette className="w-60" />
       </Float>
-      <Float className="left-10 bottom-24" depth={1.1}>
+      <Float className="left-10 bottom-24" depth={1.3}>
         <Sparkle className="twinkle w-5" />
       </Float>
 
       <div className="relative pt-[290px]">
         <Reveal className="text-left">
-          <p className="caps text-[10px] text-gold">When</p>
-          <p className="mt-3 font-display text-[34px] uppercase leading-none tracking-wide">{EVENT.dayLabel}</p>
-          <p className="caps mt-3 text-[11px] text-white/80">{EVENT.dateLabel}</p>
-          <p className="caps mt-1 text-[11px] text-white/80">{EVENT.timeLabel}</p>
+          <Drift as="p" className="caps text-[10px] text-gold">
+            When
+          </Drift>
+          <Drift as="p" strength={1.3} className="mt-3 font-display text-[34px] uppercase leading-none tracking-wide">
+            {EVENT.dayLabel}
+          </Drift>
+          <Drift as="p" className="caps mt-3 text-[11px] text-white/80">
+            {EVENT.dateLabel}
+          </Drift>
+          <Drift as="p" className="caps mt-1 text-[11px] text-white/80">
+            {EVENT.timeLabel}
+          </Drift>
           <div className="mt-5 flex gap-5">
-            <a href={googleCalHref()} target="_blank" rel="noopener noreferrer" className={link}>
-              Google Cal
-            </a>
-            <button type="button" onClick={downloadIcs} className={link}>
-              Apple Cal
-            </button>
+            <Drift as="span">
+              <a href={googleCalHref()} target="_blank" rel="noopener noreferrer" className={link}>
+                Google Cal
+              </a>
+            </Drift>
+            <Drift as="span">
+              <button type="button" onClick={downloadIcs} className={link}>
+                Apple Cal
+              </button>
+            </Drift>
           </div>
         </Reveal>
 
         <Reveal className="mt-28 text-right">
-          <p className="caps text-[10px] text-gold">Where</p>
-          <p className="mt-3 font-display text-[34px] uppercase leading-none tracking-wide">{EVENT.venue.name}</p>
-          <p className="caps mt-3 text-[11px] text-white/80">
-            {EVENT.venue.area}, {EVENT.venue.city}
-          </p>
+          <Drift as="p" className="caps text-[10px] text-gold">
+            Where
+          </Drift>
+          <Drift as="p" strength={1.3} className="ml-auto mt-3 max-w-[300px] font-display text-[34px] uppercase leading-[1.05] tracking-wide">
+            {EVENT.venue.name}
+          </Drift>
+          <Drift as="p" className="caps mt-3 text-[11px] text-white/80">
+            {EVENT.venue.city}
+          </Drift>
           {/* 🗺️ link target: EVENT.venue.mapsUrl in app/_lib/event-config.ts */}
-          <a href={mapsHref()} target="_blank" rel="noopener noreferrer" className={`${link} mt-5 inline-block`}>
-            Open in maps
-          </a>
+          <Drift as="span" className="mt-5">
+            <a href={mapsHref()} target="_blank" rel="noopener noreferrer" className={link}>
+              Open in maps
+            </a>
+          </Drift>
         </Reveal>
 
-        <Reveal className="mt-28 max-w-[250px] text-left">
-          <p className="caps text-[10px] text-gold">Dress code</p>
-          <p className="mt-2 font-script text-[46px] leading-tight text-white">{EVENT.dressCode.title}</p>
-          <p className="mt-2 text-sm leading-relaxed text-white/60">{EVENT.dressCode.detail}</p>
+        <Reveal className="mt-28 max-w-[280px] text-left">
+          <Drift as="p" className="caps text-[10px] text-gold">
+            Dress code
+          </Drift>
+          <Drift as="p" strength={1.4} className="mt-2 font-script text-[50px] leading-tight text-white">
+            {EVENT.dressCode.title}
+          </Drift>
+          <Drift as="p" className="mt-2 text-[15px] leading-relaxed text-white/65">
+            {EVENT.dressCode.detail}
+          </Drift>
         </Reveal>
       </div>
     </section>

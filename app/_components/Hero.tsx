@@ -5,6 +5,7 @@ import { EVENT } from "../_lib/event-config";
 import { useGuestName } from "../_lib/store";
 import { GlitterBall, Sparkle } from "./GoldArt";
 import { useMotion } from "./MotionProvider";
+import { Drift } from "./ui";
 
 function useCountdown(targetISO: string) {
   const [left, setLeft] = useState<number | null>(null);
@@ -48,10 +49,10 @@ export function Hero() {
             </div>
           </div>
         ))}
-        <Sparkle className="twinkle absolute left-[29%] top-[132px] w-5" />
-        <Sparkle className="twinkle absolute left-[52%] top-[48px] w-6" style={{ animationDelay: "-1s" }} />
-        <Sparkle className="twinkle absolute right-[4%] top-[160px] w-4" style={{ animationDelay: "-2s" }} />
-        <Sparkle className="twinkle absolute left-[6%] top-[190px] w-3.5" style={{ animationDelay: "-1.6s" }} />
+        <Sparkle className="twinkle soft absolute left-[29%] top-[132px] w-5" />
+        <Sparkle className="twinkle soft absolute left-[52%] top-[48px] w-6" style={{ animationDelay: "-1s" }} />
+        <Sparkle className="twinkle soft absolute right-[4%] top-[160px] w-4" style={{ animationDelay: "-2s" }} />
+        <Sparkle className="twinkle soft absolute left-[6%] top-[190px] w-3.5" style={{ animationDelay: "-1.6s" }} />
       </div>
 
       {/* iOS only: a quiet way back to motion if the gate prompt was skipped */}
@@ -61,47 +62,75 @@ export function Hero() {
         </button>
       ) : null}
 
-      <div className="counter relative" data-float>
-        {guest ? <p className="fade-in font-script text-3xl text-gold-soft">Dear {guest},</p> : null}
-        <p className="caps mt-4 text-xs text-white/85">Join us for a</p>
+      {/* every line floats on its own (see <Drift>) */}
+      <div className="relative">
+        {guest ? (
+          <Drift as="p" className="fade-in font-script text-3xl text-gold-soft">
+            Dear {guest},
+          </Drift>
+        ) : null}
+        <Drift as="p" className="caps mt-4 text-xs text-white/85">
+          Join us for a
+        </Drift>
 
-        <h1 className="glitter-text mt-4 font-display text-[92px] uppercase leading-[0.9] tracking-[0.04em]">
-          {EVENT.title[0]}
+        <h1 className="mt-4 font-display text-[92px] uppercase leading-[0.9] tracking-[0.04em]">
+          <Drift as="span" strength={1.6} className="glitter-text">
+            {EVENT.title[0]}
+          </Drift>
           <br />
-          {EVENT.title[1]}
+          <Drift as="span" strength={1.4} className="glitter-text">
+            {EVENT.title[1]}
+          </Drift>
         </h1>
 
-        <p className="caps mt-8 text-xs text-white/85">Celebrating</p>
-        <p className="mt-2 font-script text-[54px] leading-tight text-white">
-          {EVENT.couple.bride} <span className="gold-text">&amp;</span> {EVENT.couple.groom}
+        <Drift as="p" className="caps mt-8 text-xs text-white/85">
+          Celebrating
+        </Drift>
+        <p className="mt-2 whitespace-nowrap font-script text-[46px] leading-tight text-white">
+          <Drift as="span" strength={1.3}>
+            {EVENT.couple.groom}
+          </Drift>{" "}
+          <Drift as="span" strength={1.8} className="gold-text px-1">
+            &amp;
+          </Drift>{" "}
+          <Drift as="span" strength={1.3}>
+            {EVENT.couple.bride}
+          </Drift>
         </p>
-        <p className="mt-1 font-deva text-sm text-gold/80">{EVENT.devanagari}</p>
+        <Drift as="p" className="mt-1 font-deva text-sm text-gold/80">
+          {EVENT.devanagari}
+        </Drift>
 
         <div className="caps mt-10 space-y-4 text-[11px] leading-relaxed text-white/80">
-          <p>
+          <Drift as="p">
             {EVENT.dayLabel} <span className="text-gold">|</span> {EVENT.dateLabel}
-          </p>
-          <p>{EVENT.timeLabel}</p>
-          <p>
-            {EVENT.venue.name}, {EVENT.venue.city}
-          </p>
+          </Drift>
+          <Drift as="p">{EVENT.timeLabel}</Drift>
+          <Drift as="p">{EVENT.venue.name}</Drift>
+          <Drift as="p" className="!mt-1">
+            {EVENT.venue.city}
+          </Drift>
         </div>
 
-        <p className="caps mt-14 text-[10px] tabular-nums text-gold" role="timer">
-          {cd ? (
-            <>
-              {cd.d} days <span className="text-white/30">·</span> {String(cd.h).padStart(2, "0")} hrs <span className="text-white/30">·</span>{" "}
-              {String(cd.m).padStart(2, "0")} min <span className="text-white/30">·</span> {String(cd.s).padStart(2, "0")} sec
-            </>
-          ) : (
-            " "
-          )}
-        </p>
+        <Drift as="p" className="caps mt-14 text-[10px] tabular-nums text-gold">
+          <span role="timer">
+            {cd ? (
+              <>
+                {cd.d} days <span className="text-white/30">·</span> {String(cd.h).padStart(2, "0")} hrs <span className="text-white/30">·</span>{" "}
+                {String(cd.m).padStart(2, "0")} min <span className="text-white/30">·</span> {String(cd.s).padStart(2, "0")} sec
+              </>
+            ) : (
+              "\u00a0"
+            )}
+          </span>
+        </Drift>
       </div>
 
-      <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2" aria-hidden>
-        <span className="caps text-[9px] text-white/40">Scroll</span>
-        <span className="h-10 w-px bg-gradient-to-b from-gold to-transparent" />
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2" aria-hidden>
+        <Drift className="flex flex-col items-center gap-2">
+          <span className="caps text-[9px] text-white/40">Scroll</span>
+          <span className="h-10 w-px bg-gradient-to-b from-gold to-transparent" />
+        </Drift>
       </div>
     </section>
   );

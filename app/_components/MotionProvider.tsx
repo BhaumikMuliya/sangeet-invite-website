@@ -93,6 +93,10 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
   }, [onOrient]);
 
   useEffect(() => {
+    // Always open at the top (the browser would otherwise restore the last scroll spot).
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+
     /**
      * Per-element scroll position: every [data-float] gets --vy, its parent's
      * distance from the middle of the screen (-1 above … 0 centred … 1 below).

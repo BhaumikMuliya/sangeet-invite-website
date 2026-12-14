@@ -7,63 +7,47 @@
 
 export const EVENT = {
   couple: {
-    bride: "Aanya", // ← [Bride name]
-    groom: "Kabir", // ← [Groom name]
+    groom: "Mann",
+    groomFull: "Mann Patel",
+    bride: "Srushti",
+    brideFull: "Srushti Gandhi",
   },
 
-  title: ["Sangeet", "Night"] as const, // ← big headline, one word per line
+  title: ["Sangeet", "Night"] as const, // big headline, one word per line
   devanagari: "संगीत संध्या", // small festive accent
-  hashtag: "#AanyaKabirKaSangeet",
-  hosts: "With love from the Sharma & Mehra families",
+  hashtag: "#MannSrushtiKaSangeet",
+  hosts: "With love from the Patel & Gandhi families",
 
   /** ISO strings WITH a timezone offset. Drive the countdown and calendar links. */
-  startISO: "2027-02-13T19:30:00+05:30", // ← [Date & time]
-  endISO: "2027-02-14T01:30:00+05:30",
-  dayLabel: "Saturday",
-  dateLabel: "13 February 2027",
-  timeLabel: "7:30 PM onwards",
+  startISO: "2027-01-28T19:00:00+05:30",
+  endISO: "2027-01-28T23:30:00+05:30", // used only for calendar entries
+  dayLabel: "Thursday",
+  dateLabel: "28 January 2027",
+  timeLabel: "7:00 PM onwards",
 
   venue: {
-    name: "The Neon Courtyard", // ← [Venue name]
-    area: "Amer Road",
-    city: "Jaipur", // ← [City]
-    /**
-     * 🗺️ GOOGLE MAPS LINK: paste your venue's share link here
-     * (Google Maps → Share → Copy link), e.g. "https://maps.app.goo.gl/xxxx".
-     * Left empty, a Maps search for name + city is used instead.
-     */
-    mapsUrl: "",
+    name: "Auxilium Restaurant & Banquet Hall",
+    city: "Vadodara",
+    /** 🗺️ GOOGLE MAPS LINK (Google Maps → Share → Copy link) */
+    mapsUrl: "https://maps.app.goo.gl/sybdscyrdDNWZvog9",
   },
 
   dressCode: {
-    title: "Sparkle & Shine", // ← [Dress code]
-    detail: "Indo-western glam. Sequins encouraged, sneakers forgiven.",
+    title: "Move & Glow",
+    detail: "Anything which makes you comfortably move your body and make it glow.",
   },
 
   /**
-   * 🎧 SPOTIFY: paste a playlist ID to show Spotify's embedded player.
-   * From https://open.spotify.com/playlist/37i9dQZF1DX0XUfTFmNBRM
-   * the ID is "37i9dQZF1DX0XUfTFmNBRM". Left empty, only the setlist shows.
+   * 🎧 SPOTIFY: playlist ID from a link like
+   * https://open.spotify.com/playlist/37i9dQZF1DX2ktNbDFDPWZ → "37i9dQZF1DX2ktNbDFDPWZ"
    */
-  spotifyPlaylistId: "",
+  spotifyPlaylistId: "37i9dQZF1DX2ktNbDFDPWZ",
 } as const;
 
-/** The setlist. Each track links to a Spotify search, so no IDs are needed. */
-export const SETLIST = [
-  { title: "London Thumakda", film: "Queen" },
-  { title: "Gallan Goodiyaan", film: "Dil Dhadakne Do" },
-  { title: "Kala Chashma", film: "Baar Baar Dekho" },
-  { title: "Badtameez Dil", film: "Yeh Jawaani Hai Deewani" },
-  { title: "Nagada Sang Dhol", film: "Ram-Leela" },
-  { title: "Desi Girl", film: "Dostana" },
-  { title: "Mauja Hi Mauja", film: "Jab We Met" },
-  { title: "Bole Chudiyan", film: "Kabhi Khushi Kabhie Gham" },
-] as const;
-
-export const coupleNames = `${EVENT.couple.bride} & ${EVENT.couple.groom}`;
+export const coupleNames = `${EVENT.couple.groom} & ${EVENT.couple.bride}`;
 
 export function mapsHref() {
   if (EVENT.venue.mapsUrl) return EVENT.venue.mapsUrl;
-  const q = encodeURIComponent(`${EVENT.venue.name}, ${EVENT.venue.area}, ${EVENT.venue.city}`);
+  const q = encodeURIComponent(`${EVENT.venue.name}, ${EVENT.venue.city}`);
   return `https://www.google.com/maps/search/?api=1&query=${q}`;
 }

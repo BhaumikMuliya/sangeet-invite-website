@@ -100,14 +100,29 @@ button {
   will-change: transform;
 }
 
-/* Text: a smaller drift the opposite way, so words and art float against each other. */
-.counter {
-  transform: translate3d(
-    calc(var(--tx) * var(--amp) * -10px),
-    calc(var(--ty) * var(--amp) * -10px - var(--vy, 0) * var(--amp) * 22px),
-    0
-  );
+/* Text & UI: every .dx element (see <Drift>) has its own direction, rotation
+   and scroll speed, plus an idle bob on the separate `translate` property. */
+.dx {
+  transform:
+    translate3d(
+      calc(var(--tx) * var(--cx) * var(--amp) * 1px),
+      calc(var(--ty) * var(--cy) * var(--amp) * 1px + var(--vy, 0) * var(--cs) * var(--amp) * 1px),
+      0
+    )
+    rotate(calc(var(--tx) * var(--cr) * var(--amp) * 1deg));
+  animation: bob var(--bd, 4s) ease-in-out var(--bdl, 0s) infinite alternate;
   will-change: transform;
+}
+span.dx { display: inline-block; }
+@keyframes bob {
+  from { translate: 0 0; }
+  to { translate: var(--bx, 0) var(--by, 3px); }
+}
+
+/* Decorative gold art sits slightly out of focus */
+.soft {
+  /* opacity() inside filter, so it still stacks with twinkle's opacity animation */
+  filter: blur(1.1px) opacity(0.55);
 }
 
 .tilt {
@@ -192,6 +207,30 @@ main section[id] {
 @media (prefers-reduced-motion: reduce) {
   /* gentler, not off: the floating is part of the design */
   :root { --amp: 0.5; }
-  .drift, .swing, .spin-slow { animation: none; }
   html { scroll-behavior: auto; }
+}
+
+/* gate hint: a phone rocking side to side */
+.phone-tilt {
+  transform-origin: 50% 90%;
+  animation: phone-tilt 2.4s ease-in-out infinite;
+}
+@keyframes phone-tilt {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(16deg); }
+}
+
+/* wheel rim bulbs */
+.bulbs-idle circle { animation: bulb 2.4s ease-in-out infinite alternate; }
+.bulbs-chase circle { animation: bulb 0.3s steps(1) infinite alternate; }
+@keyframes bulb {
+  from { opacity: 1; }
+  to { opacity: 0.25; }
+}
+
+/* drum icon jolts when struck */
+.drum-hit { animation: drum-hit 0.28s cubic-bezier(0.3, 1.8, 0.5, 1); }
+@keyframes drum-hit {
+  0% { transform: scale(0.86) rotate(-4deg); }
+  100% { transform: none; }
 }

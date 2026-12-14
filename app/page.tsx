@@ -1,15 +1,15 @@
 import { Backdrop } from "./_components/Backdrop";
 import { EntryGate } from "./_components/Chrome";
 import { Details } from "./_components/Details";
-import { DholPad } from "./_components/DholPad";
+import { DrumKit } from "./_components/DrumKit";
 import { ArtDefs, GlitterBall, Marigold, Sparkle } from "./_components/GoldArt";
 import { Hero } from "./_components/Hero";
 import { MotionProvider } from "./_components/MotionProvider";
 import { OutfitWheel } from "./_components/OutfitWheel";
-import { Setlist } from "./_components/Setlist";
 import { TicTacToe } from "./_components/TicTacToe";
-import { Float, Reveal } from "./_components/ui";
-import { EVENT, coupleNames } from "./_lib/event-config";
+import { Vibe } from "./_components/Vibe";
+import { Drift, Float, Reveal } from "./_components/ui";
+import { EVENT } from "./_lib/event-config";
 
 export default function Home() {
   return (
@@ -22,12 +22,12 @@ export default function Home() {
         <Hero />
         <Details />
         <OutfitWheel />
-        <DholPad />
+        <DrumKit />
         <TicTacToe />
-        <Setlist />
+        <Vibe />
 
         <footer className="relative overflow-hidden px-8 pb-20 pt-16 text-center">
-          <Float className="left-8 top-0" depth={0.6} drift={false}>
+          <Float className="left-8 top-0" depth={0.6} sharp>
             <div className="swing">
               <GlitterBall string={30} className="w-12" />
             </div>
@@ -36,11 +36,32 @@ export default function Home() {
             <Sparkle className="twinkle w-5" />
           </Float>
           <Reveal>
-            <Marigold className="spin-slow mx-auto w-10" />
-            <p className="caps mt-10 text-[10px] text-white/60">See you there</p>
-            <p className="mt-3 font-script text-[56px] leading-tight text-white">{coupleNames}</p>
-            <p className="mt-4 text-sm text-white/50">{EVENT.hosts}</p>
-            <p className="caps mt-12 text-[9px] text-gold">{EVENT.hashtag}</p>
+            <Drift>
+              <Marigold className="spin-slow soft mx-auto w-10" />
+            </Drift>
+            <Drift as="p" className="caps mt-10 text-[10px] text-white/60">
+              See you there
+            </Drift>
+            <p className="mt-3 whitespace-nowrap font-script text-[46px] leading-tight text-white">
+              <Drift as="span" strength={1.3}>
+                {EVENT.couple.groom}
+              </Drift>{" "}
+              <Drift as="span" strength={1.8} className="gold-text px-1">
+                &amp;
+              </Drift>{" "}
+              <Drift as="span" strength={1.3}>
+                {EVENT.couple.bride}
+              </Drift>
+            </p>
+            <Drift as="p" className="caps mt-3 text-[10px] text-white/45">
+              {EVENT.couple.groomFull} · {EVENT.couple.brideFull}
+            </Drift>
+            <Drift as="p" className="mt-6 text-sm text-white/50">
+              {EVENT.hosts}
+            </Drift>
+            <Drift as="p" className="caps mt-12 text-[9px] text-gold">
+              {EVENT.hashtag}
+            </Drift>
           </Reveal>
         </footer>
       </main>
