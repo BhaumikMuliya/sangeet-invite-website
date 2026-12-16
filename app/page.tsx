@@ -7,6 +7,7 @@ import { Hero } from "./_components/Hero";
 import { MotionProvider } from "./_components/MotionProvider";
 import { OutfitWheel } from "./_components/OutfitWheel";
 import { Rsvp } from "./_components/Rsvp";
+import { RsvpBar } from "./_components/RsvpBar";
 import { TicTacToe } from "./_components/TicTacToe";
 import { Vibe } from "./_components/Vibe";
 import { Float, Reveal } from "./_components/ui";
@@ -68,6 +69,7 @@ export default function Home() {
         </footer>
       </main>
 
+      <RsvpBar />
       <EntryGate />
     </MotionProvider>
   );

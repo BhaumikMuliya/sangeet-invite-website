@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { EVENT } from "../_lib/event-config";
 import { useGuestName } from "../_lib/store";
@@ -101,18 +102,7 @@ export function Hero() {
           {EVENT.devanagari}
         </p>
 
-        <div className="caps mt-10 space-y-4 text-[11px] leading-relaxed text-white/80">
-          <p>
-            {EVENT.dayLabel} <span className="text-gold">|</span> {EVENT.dateLabel}
-          </p>
-          <p>{EVENT.timeLabel}</p>
-          <p>{EVENT.venue.name}</p>
-          <p className="!mt-1">
-            {EVENT.venue.city}
-          </p>
-        </div>
-
-        <p className="caps mt-14 text-[10px] tabular-nums text-gold">
+        <p className="caps mt-12 text-[10px] tabular-nums text-gold">
           <span role="timer">
             {cd ? (
               <>
@@ -124,9 +114,16 @@ export function Hero() {
             )}
           </span>
         </p>
-        <a href="#rsvp" className="caps mt-8 inline-flex rounded-full border border-gold/70 px-7 py-3 text-[10px] text-gold-soft transition hover:bg-gold/10 active:scale-95">
-          RSVP
-        </a>
+        {/* the main call to action: filled gold so it reads as the thing to tap */}
+        <div className="mt-9 flex flex-col items-center">
+          <a
+            href="#rsvp"
+            className="rsvp-glow caps inline-flex items-center gap-2 rounded-full bg-[linear-gradient(135deg,#f6e2a6,#d2a24c_45%,#fbe7b0_70%,#b8862f)] px-8 py-3.5 text-[11px] font-semibold text-ink transition active:scale-95"
+          >
+            RSVP now <ArrowRight className="h-3.5 w-3.5" />
+          </a>
+          <span className="mt-3 text-[11px] text-white/50">Kindly reply by {EVENT.rsvp.deadlineLabel}</span>
+        </div>
       </Drift>
 
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2" aria-hidden>

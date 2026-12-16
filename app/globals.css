@@ -251,3 +251,10 @@ main section[id] {
 @media (max-height: 600px) {
   .pass-fit { zoom: 0.74; }
 }
+
+/* floating RSVP button: a soft gold pulse so it catches the eye */
+.rsvp-glow { animation: rsvp-glow 2.6s ease-in-out infinite; }
+@keyframes rsvp-glow {
+  0%, 100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(217, 178, 95, 0.45); }
+  50% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 0 10px rgba(217, 178, 95, 0); }
+}
