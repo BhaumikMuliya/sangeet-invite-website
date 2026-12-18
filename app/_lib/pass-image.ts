@@ -72,7 +72,8 @@ export async function renderPass(r: Rsvp): Promise<Blob> {
   const anton = family("--font-anton", "Impact, sans-serif");
   const dafoe = family("--font-dafoe", "cursive");
   const mont = family("--font-montserrat", "sans-serif");
-  await Promise.all([document.fonts.load(`80px ${anton}`), document.fonts.load(`80px ${dafoe}`), document.fonts.load(`600 24px ${mont}`)]);
+  // fonts are a nicety: if a browser refuses to load them, draw with fallbacks
+  await Promise.all([document.fonts.load(`80px ${anton}`), document.fonts.load(`80px ${dafoe}`), document.fonts.load(`600 24px ${mont}`)]).catch(() => {});
   const ball = await loadImage("/icon.svg").catch(() => null);
 
   const canvas = document.createElement("canvas");
@@ -132,7 +133,14 @@ export async function renderPass(r: Rsvp): Promise<Blob> {
   ctx.moveTo(W / 2, 64);
   ctx.lineTo(W / 2, 110);
   ctx.stroke();
-  if (ball) ctx.drawImage(ball, W / 2 - 85, 100, 170, 170);
+  // some browsers (e.g. Firefox) throw when drawing an SVG; the pass is fine without the ball
+  if (ball) {
+    try {
+      ctx.drawImage(ball, W / 2 - 85, 100, 170, 170);
+    } catch {
+      /* skip the ball */
+    }
+  }
 
   // event
   ctx.fillStyle = goldGradient(ctx, 200, 0, 700, 0);
@@ -213,17 +221,40 @@ export async function renderPass(r: Rsvp): Promise<Blob> {
   spaced(ctx, `NO. ${passNumber(r.id)}`, 120, 1290, 5, "left");
   spaced(ctx, EVENT.hashtag.toUpperCase(), W - 120, 1290, 3, "right");
 
-  return new Promise((res, rej) => canvas.toBlob((blob) => (blob ? res(blob) : rej(new Error("toBlob failed"))), "image/png"));
+  return canvasToPng(canvas);
+}
+
+/** canvas.toBlob, falling back to toDataURL where toBlob is missing or returns nothing. */
+async function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
+  const viaBlob = await new Promise<Blob | null>((res) => {
+    try {
+      canvas.toBlob((b) => res(b), "image/png");
+    } catch {
+      res(null);
+    }
+  });
+  if (viaBlob && viaBlob.size > 0) return viaBlob;
+  const dataUrl = canvas.toDataURL("image/png");
+  const bytes = atob(dataUrl.split(",")[1]);
+  const arr = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+  return new Blob([arr], { type: "image/png" });
 }
 
 /** Phones get the share sheet (→ "Save Image"); everything else downloads a PNG. */
-export type PassFile = { blob: Blob; file: File; name: string };
+export type PassFile = { blob: Blob; file: File | null; name: string };
 
 /** Draws the pass once and wraps it as a named PNG file, ready to share or download. */
 export async function preparePass(r: Rsvp): Promise<PassFile> {
   const blob = await renderPass(r);
   const name = `sangeet-pass-${r.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "guest"}.png`;
-  return { blob, name, file: new File([blob], name, { type: "image/png" }) };
+  let file: File | null = null;
+  try {
+    file = new File([blob], name, { type: "image/png" });
+  } catch {
+    /* very old browsers: no File constructor, so no sharing, just download / image */
+  }
+  return { blob, name, file };
 }
 
 /**
@@ -247,7 +278,7 @@ export type SaveResult = "shared" | "downloaded" | "cancelled" | "show-image";
  */
 export async function savePass(p: PassFile): Promise<SaveResult> {
   const touch = window.matchMedia("(pointer: coarse)").matches;
-  if (touch && navigator.canShare?.({ files: [p.file] })) {
+  if (touch && p.file && navigator.canShare?.({ files: [p.file] })) {
     try {
       await navigator.share({ files: [p.file], title: `${coupleNames} · ${EVENT.title.join(" ")}` });
       return "shared";

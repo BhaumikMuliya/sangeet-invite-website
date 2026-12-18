@@ -101,7 +101,7 @@ export function PassModal({ rsvp, fresh, onClose }: { rsvp: Rsvp; fresh: boolean
   // draw the PNG as soon as the pass opens, so the tap can go straight to the share sheet
   const prepared = useRef<Promise<PassFile> | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {
     prepared.current = preparePass(rsvp);
     prepared.current.catch(() => {});
@@ -120,7 +120,7 @@ export function PassModal({ rsvp, fresh, onClose }: { rsvp: Rsvp; fresh: boolean
 
   const download = async () => {
     setSaving(true);
-    setFailed(false);
+    setFailed(null);
     try {
       const p = await (prepared.current ?? (prepared.current = preparePass(rsvp)));
       const result = await savePass(p);
@@ -128,7 +128,9 @@ export function PassModal({ rsvp, fresh, onClose }: { rsvp: Rsvp; fresh: boolean
     } catch (e) {
       console.error("Pass download failed", e);
       prepared.current = null; // try drawing again next tap
-      setFailed(true);
+      // a short code guests can pass on, so we know what their browser refused
+      const err = e as Error;
+      setFailed(`${err?.name ?? "Error"}${err?.message ? `: ${err.message}` : ""}`.slice(0, 90));
     } finally {
       setSaving(false);
     }
@@ -168,9 +170,10 @@ export function PassModal({ rsvp, fresh, onClose }: { rsvp: Rsvp; fresh: boolean
           </button>
         </div>
         {failed && (
-          <p role="alert" className="mt-4 max-w-[280px] text-center text-[12px] leading-snug text-white/70">
-            Couldn&apos;t save the pass here. Please take a screenshot instead, or try again.
-          </p>
+          <div role="alert" className="mt-4 max-w-[280px] text-center">
+            <p className="text-[12px] leading-snug text-white/70">Couldn&apos;t save the pass in this browser. Please take a screenshot of it instead.</p>
+            <p className="mt-1.5 break-words font-mono text-[9px] text-white/35">{failed}</p>
+          </div>
         )}
       </div>
 
