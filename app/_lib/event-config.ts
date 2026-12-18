@@ -47,12 +47,12 @@ export const EVENT = {
     /**
      * 📮 GOOGLE SHEETS: the Apps Script web-app URL (see apps-script/README.md).
      * Set NEXT_PUBLIC_RSVP_ENDPOINT in .env (or in the host's environment
-     * settings) to change it; the URL below is this branch's default, used
+     * settings) to change it; the URL below is this branch's default (the bride's Sheet), used
      * when the variable isn't set, so a deploy never silently loses RSVPs.
      * An empty value runs the form in demo mode: it works but saves nothing.
      */
     endpoint: (process.env.NEXT_PUBLIC_RSVP_ENDPOINT ??
-      "https://script.google.com/macros/s/AKfycbzLo_Iqclr1DYmNmplXJ6dn9C_n7zHXN5JfEcadl4tnxFNXgEy2-fAuB2f01IzS9TSd/exec") as string,
+      "https://script.google.com/macros/s/AKfycbyYXUmRgcGEwO6lZE5lMKWmhryf8FiOi4ZoZWTbVvRIwul2aWh7YIWtyfNtXXq8SIlA4g/exec") as string,
     /** After this moment the form closes (ISO with timezone). */
     deadlineISO: "2027-01-15T23:59:00+05:30",
     deadlineLabel: "15 January",
