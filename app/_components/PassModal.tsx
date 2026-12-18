@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { buzz, playWin } from "../_lib/audio";
 import { celebrate } from "../_lib/confetti";
 import { EVENT } from "../_lib/event-config";
-import { savePass } from "../_lib/pass-image";
+import { type PassFile, preparePass, savePass } from "../_lib/pass-image";
 import { type Rsvp, passNumber } from "../_lib/rsvp";
 import { GlitterBall } from "./GoldArt";
 
@@ -98,10 +98,37 @@ export function PassModal({ rsvp, fresh, onClose }: { rsvp: Rsvp; fresh: boolean
     };
   }, [fresh, onClose]);
 
+  // draw the PNG as soon as the pass opens, so the tap can go straight to the share sheet
+  const prepared = useRef<Promise<PassFile> | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    prepared.current = preparePass(rsvp);
+    prepared.current.catch(() => {});
+  }, [rsvp]);
+
+  const showImage = async (p: PassFile) => {
+    // a data: URL (not blob:) so long-press "Save image" works in in-app browsers too
+    const url = await new Promise<string>((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result as string);
+      fr.onerror = rej;
+      fr.readAsDataURL(p.blob);
+    });
+    setImageUrl(url);
+  };
+
   const download = async () => {
     setSaving(true);
+    setFailed(false);
     try {
-      await savePass(rsvp);
+      const p = await (prepared.current ?? (prepared.current = preparePass(rsvp)));
+      const result = await savePass(p);
+      if (result === "show-image") await showImage(p);
+    } catch (e) {
+      console.error("Pass download failed", e);
+      prepared.current = null; // try drawing again next tap
+      setFailed(true);
     } finally {
       setSaving(false);
     }
@@ -140,7 +167,35 @@ export function PassModal({ rsvp, fresh, onClose }: { rsvp: Rsvp; fresh: boolean
             Continue
           </button>
         </div>
+        {failed && (
+          <p role="alert" className="mt-4 max-w-[280px] text-center text-[12px] leading-snug text-white/70">
+            Couldn&apos;t save the pass here. Please take a screenshot instead, or try again.
+          </p>
+        )}
       </div>
+
+      {/* fallback for phones and in-app browsers: the PNG itself, to long-press and save */}
+      {imageUrl && (
+        <div
+          className="fade-in fixed inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-[#07070dfa] px-6 py-6"
+          onClick={(e) => {
+            e.stopPropagation();
+            setImageUrl(null);
+          }}
+        >
+          <p className="caps text-center text-[11px] leading-relaxed text-gold-soft">Press &amp; hold the pass to save</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a generated data: URL, not an asset */}
+          <img
+            src={imageUrl}
+            alt={`Guest pass for ${rsvp.name}`}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[78dvh] w-auto max-w-full rounded-[18px] shadow-[0_20px_60px_rgba(0,0,0,.6)] [-webkit-touch-callout:default]"
+          />
+          <button type="button" onClick={() => setImageUrl(null)} className="caps text-[10px] text-white/60 underline decoration-white/20 underline-offset-[6px]">
+            Done
+          </button>
+        </div>
+      )}
     </div>,
     document.body,
   );

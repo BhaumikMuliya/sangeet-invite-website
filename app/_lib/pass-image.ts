@@ -50,7 +50,13 @@ function fit(ctx: CanvasRenderingContext2D, text: string, font: (px: number) => 
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
+  // ctx.roundRect is missing on older iPhones (iOS 15 and earlier): draw the arcs by hand
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
 }
 
 function loadImage(src: string) {
@@ -211,25 +217,53 @@ export async function renderPass(r: Rsvp): Promise<Blob> {
 }
 
 /** Phones get the share sheet (→ "Save Image"); everything else downloads a PNG. */
-export async function savePass(r: Rsvp) {
+export type PassFile = { blob: Blob; file: File; name: string };
+
+/** Draws the pass once and wraps it as a named PNG file, ready to share or download. */
+export async function preparePass(r: Rsvp): Promise<PassFile> {
   const blob = await renderPass(r);
   const name = `sangeet-pass-${r.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "guest"}.png`;
-  const file = new File([blob], name, { type: "image/png" });
+  return { blob, name, file: new File([blob], name, { type: "image/png" }) };
+}
+
+/**
+ * In-app browsers (WhatsApp, Instagram, Facebook, Snapchat, LinkedIn, Line,
+ * Android web views) ignore download links, so guests there get the image to
+ * long-press and save instead.
+ */
+export function isInAppBrowser() {
+  const ua = navigator.userAgent;
+  return /WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Snapchat|LinkedInApp|Line\/|; wv\)/i.test(ua);
+}
+
+export type SaveResult = "shared" | "downloaded" | "cancelled" | "show-image";
+
+/**
+ * Saves a prepared pass. Call it straight from the tap handler, before any
+ * other await: phones only allow the share sheet while the tap is "fresh".
+ * - phones that can share files: the share sheet (Save Image / Photos)
+ * - in-app browsers, or when sharing fails: "show-image" (caller shows it to long-press)
+ * - everything else: a normal file download
+ */
+export async function savePass(p: PassFile): Promise<SaveResult> {
   const touch = window.matchMedia("(pointer: coarse)").matches;
-  if (touch && navigator.canShare?.({ files: [file] })) {
+  if (touch && navigator.canShare?.({ files: [p.file] })) {
     try {
-      await navigator.share({ files: [file], title: `${coupleNames} · ${EVENT.title.join(" ")}` });
-      return;
+      await navigator.share({ files: [p.file], title: `${coupleNames} · ${EVENT.title.join(" ")}` });
+      return "shared";
     } catch (e) {
-      if ((e as Error).name === "AbortError") return; // closed the share sheet
+      if ((e as Error).name === "AbortError") return "cancelled"; // closed the share sheet
+      return "show-image";
     }
   }
-  const url = URL.createObjectURL(blob);
+  if (isInAppBrowser() || touch) return "show-image";
+  const url = URL.createObjectURL(p.blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = name;
+  a.download = p.name;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return "downloaded";
 }
