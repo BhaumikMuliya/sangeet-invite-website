@@ -6,17 +6,23 @@
  */
 
 export const EVENT = {
+  /**
+   * BRIDE'S SIDE: names are listed in display order, so here the bride comes
+   * first everywhere (headline, pass, link preview, calendar). The `groom` /
+   * `bride` keys only mean "first" / "second" on this branch; keeping the
+   * keys unchanged lets fixes from main merge in cleanly.
+   */
   couple: {
-    groom: "Mann",
-    groomFull: "Mann Patel",
-    bride: "Srushti",
-    brideFull: "Srushti Gandhi",
+    groom: "Srushti",
+    groomFull: "Srushti Gandhi",
+    bride: "Mann",
+    brideFull: "Mann Patel",
   },
 
   title: ["Sangeet", "Night"] as const, // big headline, one word per line
   devanagari: "संगीत संध्या", // small festive accent
-  hashtag: "#MannSrushtiKaSangeet",
-  hosts: "With love from the Patel & Gandhi families",
+  hashtag: "#SrushtiMannKaSangeet",
+  hosts: "With love from the Gandhi & Patel families",
 
   /** ISO strings WITH a timezone offset. Drive the countdown and calendar links. */
   startISO: "2027-01-28T19:00:00+05:30",
